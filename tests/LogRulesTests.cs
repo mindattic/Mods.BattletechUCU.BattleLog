@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using Mods.BattletechUCU.MechCommander.BattleLog;
+using Mods.BattletechUCU.BattleLog;
 using NUnit.Framework;
 
 public class LogRulesTests

@@ -4,7 +4,7 @@ using System.Globalization;
 using System.Linq;
 using System.Text;
 
-namespace Mods.BattletechUCU.MechCommander.BattleLog
+namespace Mods.BattletechUCU.BattleLog
 {
     /// <summary>How a unit moved.</summary>
     public enum Move { Walk, Sprint, Reverse, Jump, Close }

@@ -1,12 +1,12 @@
 {
-  "Name": "Mods.BattletechUCU.MechCommander.BattleLog",
+  "Name": "Mods.BattletechUCU.BattleLog",
   "Enabled": true,
   "Version": "2.4.4-5B",
-  "Description": "A battle log for BATTLETECH UCU: every shot with its hit chance, where it struck and the damage, every move with its distance, crits, destroyed parts and status changes, for every side. A movable, resizable window at the lower left that turns transparent when you let go; hover to scroll. Works alone or with MechCommander SeamlessCoop (then it names the player commanding each Mech, in their colour).",
+  "Description": "A battle log for BATTLETECH UCU: every shot with its hit chance, where it struck and the damage, every move with its distance, crits, destroyed parts and status changes, for every side. A movable, resizable window at the lower left that turns transparent when you let go; hover to scroll. Works alone or with BattletechUCU SeamlessCoop (then it names the player commanding each Mech, in their colour).",
   "Author": "mindattic",
-  "Website": "https://github.com/mindattic/Mods.BattletechUCU.MechCommander.BattleLog",
-  "DLL": "Mods.BattletechUCU.MechCommander.BattleLog.dll",
-  "DLLEntryPoint": "Mods.BattletechUCU.MechCommander.BattleLog.Main.Init",
+  "Website": "https://github.com/mindattic/Mods.BattletechUCU.BattleLog",
+  "DLL": "Mods.BattletechUCU.BattleLog.dll",
+  "DLLEntryPoint": "Mods.BattletechUCU.BattleLog.Main.Init",
   "DependsOn": [],
   "Settings": {
     "ShowEnemies": true,

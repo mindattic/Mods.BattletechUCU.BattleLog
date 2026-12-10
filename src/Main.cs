@@ -3,14 +3,14 @@ using System.IO;
 using System.Reflection;
 using HarmonyLib;
 
-using Mods.BattletechUCU.MechCommander.Shared;
+using Mods.BattletechUCU.Shared;
 
-namespace Mods.BattletechUCU.MechCommander.BattleLog
+namespace Mods.BattletechUCU.BattleLog
 {
     /// <summary>ModTek entry point (mod.json DLLEntryPoint). Loads settings and applies every Harmony patch in this assembly.</summary>
     public static class Main
     {
-        public const string HarmonyId = "mindattic.Mods.BattletechUCU.MechCommander.BattleLog";
+        public const string HarmonyId = "mindattic.Mods.BattletechUCU.BattleLog";
 
         public static ModSettings Settings { get; private set; } = new ModSettings();
 
@@ -26,7 +26,7 @@ namespace Mods.BattletechUCU.MechCommander.BattleLog
 
         public static void Init(string modDirectory, string settingsJson)
         {
-            Log.Open(Path.Combine(modDirectory, "Mods.BattletechUCU.MechCommander.BattleLog.log"));
+            Log.Open(Path.Combine(modDirectory, "Mods.BattletechUCU.BattleLog.log"));
             try
             {
                 if (!string.IsNullOrEmpty(settingsJson))
@@ -43,7 +43,7 @@ namespace Mods.BattletechUCU.MechCommander.BattleLog
                 Settings = new ModSettings();
             }
             LogRules.Book.Max = Math.Max(50, Settings.MaxLines);
-            Log.Info("Mods.BattletechUCU.MechCommander.BattleLog loaded v" + Main.ModVersion + " | ShowEnemies=" + Settings.ShowEnemies +
+            Log.Info("Mods.BattletechUCU.BattleLog loaded v" + Main.ModVersion + " | ShowEnemies=" + Settings.ShowEnemies +
                      " ShowMoves=" + Settings.ShowMoves + " ShowStatus=" + Settings.ShowStatus + " ShowRounds=" + Settings.ShowRounds + " MaxLines=" + Settings.MaxLines);
             try
             {

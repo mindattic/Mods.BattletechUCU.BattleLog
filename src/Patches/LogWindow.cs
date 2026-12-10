@@ -4,9 +4,9 @@ using BattleTech;
 using UnityEngine;
 using UnityEngine.UI;
 
-using Mods.BattletechUCU.MechCommander.Shared;
+using Mods.BattletechUCU.Shared;
 
-namespace Mods.BattletechUCU.MechCommander.BattleLog.Patches
+namespace Mods.BattletechUCU.BattleLog.Patches
 {
     /// <summary>
     /// The log window (owner's design, 2026-12-10). It starts at the lower left. Point at it and a header appears: drag the
@@ -26,7 +26,7 @@ namespace Mods.BattletechUCU.MechCommander.BattleLog.Patches
             if (_instance != null || _failed) return;
             try
             {
-                var go = new GameObject("Mods.BattletechUCU.MechCommander.BattleLog.Window");
+                var go = new GameObject("Mods.BattletechUCU.BattleLog.Window");
                 DontDestroyOnLoad(go);
                 _instance = go.AddComponent<LogWindow>();
                 Log.Info("log window ready");
@@ -34,7 +34,7 @@ namespace Mods.BattletechUCU.MechCommander.BattleLog.Patches
             catch (Exception e) { _failed = true; Log.Error("could not create the log window", e); }
         }
 
-        const string Pref = "Mods.BattletechUCU.MechCommander.BattleLog.";
+        const string Pref = "Mods.BattletechUCU.BattleLog.";
         Rect _frac = new Rect(0.005f, 0.50f, 0.30f, 0.26f); // x, y, width, height as fractions of the screen
         bool _loaded, _collapsed, _drag, _resize;
         Vector2 _grab;
@@ -230,7 +230,7 @@ namespace Mods.BattletechUCU.MechCommander.BattleLog.Patches
         {
             if (_catcher == null && on)
             {
-                _catcher = new GameObject("Mods.BattletechUCU.MechCommander.BattleLog.ClickCatcher");
+                _catcher = new GameObject("Mods.BattletechUCU.BattleLog.ClickCatcher");
                 DontDestroyOnLoad(_catcher);
                 Canvas canvas = _catcher.AddComponent<Canvas>();
                 canvas.renderMode = RenderMode.ScreenSpaceOverlay;

@@ -2,7 +2,7 @@
   <!--
     dotnet test tests
     Rule tests need nothing. Patch-target and API tests read the built mod and UCU's Assembly-CSharp.dll and are ignored
-    unless both are found: MOD_DLL (default ..\bin\Release\Mods.BattletechUCU.MechCommander.BattleLog.dll) and UCU_DIR.
+    unless both are found: MOD_DLL (default ..\bin\Release\Mods.BattletechUCU.BattleLog.dll) and UCU_DIR.
   -->
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
@@ -11,7 +11,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="..\src\LogRules.cs" Link="LogRules.cs" />
-    <Compile Include="..\..\Mods.BattletechUCU.MechCommander.Shared\src\Common\SettingsReader.cs" Link="SettingsReader.cs" />
+    <Compile Include="..\..\Mods.BattletechUCU.Shared\src\Common\SettingsReader.cs" Link="SettingsReader.cs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />

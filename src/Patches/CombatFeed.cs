@@ -7,9 +7,9 @@ using BattleTech.UI;
 using HarmonyLib;
 using UnityEngine;
 
-using Mods.BattletechUCU.MechCommander.Shared;
+using Mods.BattletechUCU.Shared;
 
-namespace Mods.BattletechUCU.MechCommander.BattleLog.Patches
+namespace Mods.BattletechUCU.BattleLog.Patches
 {
     /// <summary>
     /// Turns what happens in a battle into log lines. Read-only: it listens to the game's own messages and reads values the

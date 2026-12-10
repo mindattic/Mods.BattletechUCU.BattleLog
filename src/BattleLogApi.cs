@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 
-using Mods.BattletechUCU.MechCommander.Shared;
+using Mods.BattletechUCU.Shared;
 
-namespace Mods.BattletechUCU.MechCommander.BattleLog
+namespace Mods.BattletechUCU.BattleLog
 {
     /// <summary>
-    /// The public hook other MechCommander mods use (owner's rule, 2026-12-10: every mod works alone and in any combination).
+    /// The public hook other BattletechUCU mods use (owner's rule, 2026-12-10: every mod works alone and in any combination).
     /// Nothing references this mod: a mod looks this type up by its full name at runtime and calls it by reflection; when
     /// this mod isn't installed it finds nothing and sends nothing. Keep these signatures: changing one breaks that link.
     ///   SetPlayerNames(source, actor => player name or null)   lines read "Gideonkain's Atlas fires ..."

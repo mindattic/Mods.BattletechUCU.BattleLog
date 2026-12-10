@@ -9,7 +9,7 @@ using NUnit.Framework;
 public class GameFileTests
 {
     static readonly string Root = FindRoot();
-    static string ModDll => Environment.GetEnvironmentVariable("MOD_DLL") ?? Path.Combine(Root, "bin", "Release", "Mods.BattletechUCU.MechCommander.BattleLog.dll");
+    static string ModDll => Environment.GetEnvironmentVariable("MOD_DLL") ?? Path.Combine(Root, "bin", "Release", "Mods.BattletechUCU.BattleLog.dll");
     static string GameDll => Path.Combine(Environment.GetEnvironmentVariable("UCU_DIR") ?? @"D:\Games\Steam\steamapps\common\BATTLETECH-UCU", "BattleTech_Data", "Managed", "Assembly-CSharp.dll");
 
     static string FindRoot()
@@ -57,11 +57,11 @@ public class GameFileTests
             Assert.That(game.GetType(damaged).Methods.Any(m => m.Name == "TakeWeaponDamage"), Is.True, damaged);
     }
 
-    /// <summary>The link other MechCommander mods use (SeamlessCoop's BattleLogBridge finds it by name): keep it exactly.</summary>
+    /// <summary>The link other BattletechUCU mods use (SeamlessCoop's BattleLogBridge finds it by name): keep it exactly.</summary>
     [Test]
     public void ApiContractIsUnchanged()
     {
-        TypeDefinition api = Read(ModDll).GetType("Mods.BattletechUCU.MechCommander.BattleLog.BattleLogApi");
+        TypeDefinition api = Read(ModDll).GetType("Mods.BattletechUCU.BattleLog.BattleLogApi");
         Assert.That(api, Is.Not.Null);
         string Sig(string name) => string.Join(";", api.Methods.Where(m => m.Name == name && m.IsPublic && m.IsStatic)
             .Select(m => string.Join(",", m.Parameters.Select(p => p.ParameterType.FullName))));
@@ -76,12 +76,12 @@ public class GameFileTests
         string version = File.ReadAllLines(Path.Combine(Root, "TARGET_VERSION.txt"))[0].Trim();
         Assert.That(File.ReadAllText(Path.Combine(Root, "mod.json")), Does.Contain("\"Version\": \"" + version + "\""));
         string[] zips = Directory.GetFiles(Path.Combine(Root, "dist"), "*.zip").Select(Path.GetFileName).ToArray();
-        Assert.That(zips, Is.EqualTo(new[] { "MechCommander.BattleLog." + version + ".zip" }), "dist holds only MechCommander.BattleLog.<UCU>.zip");
+        Assert.That(zips, Is.EqualTo(new[] { "BattleLog." + version + ".zip" }), "dist holds only BattleLog.<UCU>.zip");
         using var zip = ZipFile.OpenRead(Path.Combine(Root, "dist", zips[0]));
         Assert.That(zip.Entries.Select(e => e.FullName).OrderBy(n => n), Is.EqualTo(new[]
         {
-            "Mods.BattletechUCU.MechCommander.BattleLog/Mods.BattletechUCU.MechCommander.BattleLog.dll",
-            "Mods.BattletechUCU.MechCommander.BattleLog/mod.json",
+            "Mods.BattletechUCU.BattleLog/Mods.BattletechUCU.BattleLog.dll",
+            "Mods.BattletechUCU.BattleLog/mod.json",
         }));
     }
 }

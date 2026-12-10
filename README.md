@@ -1,6 +1,6 @@
-# MechCommander BattleLog
+# BattletechUCU BattleLog
 
-A battle log for **BATTLETECH UCU** (Unofficial Community Update), part of the **MechCommander** mods. It writes everything that happens in a battle as plain sentences:
+A battle log for **BATTLETECH UCU** (Unofficial Community Update), part of the **BattletechUCU** mods. It writes everything that happens in a battle as plain sentences:
 
 ```
 Round 3
@@ -22,13 +22,13 @@ Locust sprints 168 m.
 
 It starts at the lower left. Point at it and a header appears: **drag the header** to move it, **drag the corner grip** to resize it, **click –** to collapse it to a small tab (click the tab to open it again). While you move or resize it, it has a solid background and border; when you let go it turns **transparent with no border**, so only the lines show over the battlefield. **Hover and use the mouse wheel** to scroll back; the newest lines are at the bottom and older ones fade out toward the top. Its place, size and collapse are remembered.
 
-## With other MechCommander mods
+## With other BattletechUCU mods
 
-Every MechCommander mod works alone and in any combination. With **[MechCommander CampaignCoop](https://github.com/mindattic/Mods.BattletechUCU.MechCommander.CampaignCoop)** or **[CareerCoop](https://github.com/mindattic/Mods.BattletechUCU.MechCommander.CareerCoop)** installed too, the log names the player commanding each Mech ("Gideonkain's Griffin"), in that player's seat colour, and reports Mechs changing hands. Neither mod needs the other: the co-op mod finds this mod's public `BattleLogApi` at runtime, and sends nothing if it isn't there.
+Every BattletechUCU mod works alone and in any combination. With **[BattletechUCU CampaignCoop](https://github.com/mindattic/Mods.BattletechUCU.CampaignCoop)** or **[CareerCoop](https://github.com/mindattic/Mods.BattletechUCU.CareerCoop)** installed too, the log names the player commanding each Mech ("Gideonkain's Griffin"), in that player's seat colour, and reports Mechs changing hands. Neither mod needs the other: the co-op mod finds this mod's public `BattleLogApi` at runtime, and sends nothing if it isn't there.
 
 ## Install
 
-Download `dist/MechCommander.BattleLog.2.4.4-5B.zip` and unzip it into `BATTLETECH-UCU\Mods\` (it holds the folder `Mods.BattletechUCU.MechCommander.BattleLog`). Or build it: `build.ps1` (or `build.cmd`) builds against your UCU install and installs it. It uses [MechCommander Shared](https://github.com/mindattic/Mods.BattletechUCU.MechCommander.Shared) beside this folder (cloned there if missing), the one build every MechCommander mod shares; its nightly UCU watch keeps this mod on UCU's newest release.
+Download `dist/BattleLog.2.4.4-5B.zip` and unzip it into `BATTLETECH-UCU\Mods\` (it holds the folder `Mods.BattletechUCU.BattleLog`). Or build it: `build.ps1` (or `build.cmd`) builds against your UCU install and installs it. It uses [BattletechUCU Shared](https://github.com/mindattic/Mods.BattletechUCU.Shared) beside this folder (cloned there if missing), the one build every BattletechUCU mod shares; its nightly UCU watch keeps this mod on UCU's newest release.
 
 ## Settings (`mod.json`)
 
