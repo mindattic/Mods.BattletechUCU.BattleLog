@@ -1,0 +1,96 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- ModTek mod for Mods.BattletechUCU.MechCommander.BattleLog. Builds against the player's own install; no game DLL is ever committed.
+       dotnet build -p:GameDir="D:\Games\Steam\steamapps\common\BATTLETECH-UCU"
+       Add -t:Deploy to copy the build into <GameDir>\Mods\Mods.BattletechUCU.MechCommander.BattleLog.
+       Every build also writes the mod zip to dist\MechCommander.BattleLog.<UCU release>.zip (target Package).
+       The mod's version is always the UCU release it is built and checked for: the first line of TARGET_VERSION.txt. -->
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <OutputType>Library</OutputType>
+    <AssemblyName>Mods.BattletechUCU.MechCommander.BattleLog</AssemblyName>
+    <RootNamespace>Mods.BattletechUCU.MechCommander.BattleLog</RootNamespace>
+    <UcuRelease>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)\TARGET_VERSION.txt')), '^[^\r\n]+').Value.Trim())</UcuRelease>
+    <!-- "2.4.3-5B": assembly version 2.4.3.0, informational version 2.4.3-5B (what the game shows and the zip is named). -->
+    <Version>$(UcuRelease)</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <!-- Same reference model as tools/mod-bootstrap: compile against the player's mscorlib, not a NuGet framework. -->
+    <NoStdLib>true</NoStdLib>
+    <NoCompilerStandardLib>true</NoCompilerStandardLib>
+    <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
+    <!-- Left on (the default): NuGet supplies the net472 reference pack, so no .NET Framework Developer Pack is needed.
+         The game's own mscorlib is still what the code compiles against (NoStdLib above). -->
+    <GenerateTargetFrameworkAttribute>false</GenerateTargetFrameworkAttribute>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GameDir Condition="'$(GameDir)' == ''">D:\Games\Steam\steamapps\common\BATTLETECH-UCU</GameDir>
+    <ManagedDir Condition="'$(ManagedDir)' == ''">$(GameDir)\BattleTech_Data\Managed</ManagedDir>
+    <ModTekLib Condition="'$(ModTekLib)' == ''">$(GameDir)\Mods\ModTek\lib</ModTekLib>
+  </PropertyGroup>
+
+  <Target Name="CheckInputs" BeforeTargets="PrepareForBuild">
+    <Error Condition="!Exists('$(ManagedDir)\Assembly-CSharp.dll')" Text="GameDir is not a BATTLETECH/UCU install (no BattleTech_Data\Managed\Assembly-CSharp.dll): $(GameDir)" />
+    <Error Condition="!Exists('$(ModTekLib)\0Harmony.dll')" Text="ModTek is not installed in $(GameDir)\Mods\ModTek. Re-run the UCU installer with Mod support ticked (ticket E0.2.2)." />
+  </Target>
+
+  <ItemGroup>
+    <Reference Include="mscorlib"><HintPath>$(ManagedDir)\mscorlib.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="System"><HintPath>$(ManagedDir)\System.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="System.Core"><HintPath>$(ManagedDir)\System.Core.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="netstandard"><HintPath>$(ManagedDir)\netstandard.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Assembly-CSharp"><HintPath>$(ManagedDir)\Assembly-CSharp.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine"><HintPath>$(ManagedDir)\UnityEngine.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.CoreModule"><HintPath>$(ManagedDir)\UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.IMGUIModule"><HintPath>$(ManagedDir)\UnityEngine.IMGUIModule.dll</HintPath><Private>false</Private></Reference>
+    <!-- The log window is drawn with IMGUI; an invisible uGUI image under it stops clicks reaching the battlefield. -->
+    <Reference Include="UnityEngine.UIModule"><HintPath>$(ManagedDir)\UnityEngine.UIModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UI"><HintPath>$(ManagedDir)\UnityEngine.UI.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.TextRenderingModule"><HintPath>$(ManagedDir)\UnityEngine.TextRenderingModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="0Harmony"><HintPath>$(ModTekLib)\0Harmony.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- tests/ is its own project (plain .NET, no game references). -->
+    <Compile Remove="tests\**" />
+    <None Remove="tests\**" />
+    <None Include="mod.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- Hard rule: every build puts the mod zip in dist\ (Mods.BattletechUCU.MechCommander.BattleLog\{dll, mod.json}), named by the
+       UCU release (the mod's version). Older zips in dist\ are removed so only the current one is there. -->
+  <Target Name="Package" AfterTargets="Build">
+    <PropertyGroup>
+      <DistDir>$(MSBuildProjectDirectory)\dist</DistDir>
+      <PackageStage>$(BaseIntermediateOutputPath)package</PackageStage>
+      <PackageZip>$(DistDir)\MechCommander.BattleLog.$(UcuRelease).zip</PackageZip>
+    </PropertyGroup>
+    <ItemGroup>
+      <OldZips Include="$(DistDir)\*.zip" />
+      <PackageFiles Include="$(OutDir)Mods.BattletechUCU.MechCommander.BattleLog.dll;$(OutDir)mod.json" />
+    </ItemGroup>
+    <RemoveDir Directories="$(PackageStage)" />
+    <Copy SourceFiles="@(PackageFiles)" DestinationFolder="$(PackageStage)\Mods.BattletechUCU.MechCommander.BattleLog" />
+    <Delete Files="@(OldZips)" />
+    <MakeDir Directories="$(DistDir)" />
+    <ZipDirectory SourceDirectory="$(PackageStage)" DestinationFile="$(PackageZip)" Overwrite="true" />
+    <Message Importance="high" Text="Mod zip: $(PackageZip)" />
+  </Target>
+
+  <!-- Deploy (build.ps1, "/deploy"): clears the old version out of <GameDir>\Mods\Mods.BattletechUCU.MechCommander.BattleLog, then
+       installs the new one. Only ModTek's modstate.json (whether the mod is switched on) is kept. -->
+  <Target Name="Deploy" DependsOnTargets="Build">
+    <PropertyGroup>
+      <ModInstallDir>$(GameDir)\Mods\Mods.BattletechUCU.MechCommander.BattleLog</ModInstallDir>
+    </PropertyGroup>
+    <ItemGroup>
+      <DeployFiles Include="$(OutDir)Mods.BattletechUCU.MechCommander.BattleLog.dll;$(OutDir)Mods.BattletechUCU.MechCommander.BattleLog.pdb;$(OutDir)mod.json" />
+      <OldInstall Include="$(ModInstallDir)\**\*" Exclude="$(ModInstallDir)\modstate.json" />
+      <OldInstallDirs Include="$([System.IO.Directory]::GetDirectories('$(ModInstallDir)'))" Condition="Exists('$(ModInstallDir)')" />
+    </ItemGroup>
+    <Delete Files="@(OldInstall)" />
+    <RemoveDir Directories="@(OldInstallDirs)" />
+    <Message Importance="high" Text="Cleared the old version from $(ModInstallDir) (kept modstate.json)" />
+    <Copy SourceFiles="@(DeployFiles)" DestinationFolder="$(ModInstallDir)" Condition="Exists('%(FullPath)')" />
+    <Message Importance="high" Text="Deployed to $(GameDir)\Mods\Mods.BattletechUCU.MechCommander.BattleLog" />
+  </Target>
+</Project>

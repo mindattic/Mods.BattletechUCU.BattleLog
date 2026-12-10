@@ -1,0 +1,43 @@
+# MechCommander BattleLog
+
+A battle log for **BATTLETECH UCU** (Unofficial Community Update), part of the **MechCommander** mods. It writes everything that happens in a battle as plain sentences:
+
+```
+Round 3
+Gideonkain's Griffin targets Commando with 3 weapons, aiming at the Center Torso.
+Gideonkain's Griffin fires Left Arm-mounted PPC with 77% hit chance and strikes Commando in Center Torso.
+Commando receives 50 energy weapon damage to Center Torso.
+Atlas (Dekker) fires Left Torso-mounted LRM 20 with 62% hit chance at Commando: 14 of 20 strike.
+Commando receives 56 missile weapon damage: Left Torso 16, Center Torso 24, Right Torso 16.
+Commando: Left arm destroyed.
+Locust sprints 168 m.
+```
+
+- **Every shot:** the weapon and where it is mounted, the hit chance the game rolled against, what it struck, and the damage each target took by location (after cover and terrain). Volleys say how many of their shots struck; stray shots that hit something else are marked.
+- **Every move** with its distance in metres (walk, sprint, reverse, jump, closing for melee), and orders: attack targets with called shots and Precision Strike, brace, sensor lock, reserve, done, start up, stand up, eject.
+- **Notices:** crits, destroyed locations and weapons, falls, pilot injuries, deaths, buffs and debuffs, and the start of each round.
+- **Every side**, in its colour: your units white, allies blue-grey, enemies red.
+
+## The window
+
+It starts at the lower left. Point at it and a header appears: **drag the header** to move it, **drag the corner grip** to resize it, **click –** to collapse it to a small tab (click the tab to open it again). While you move or resize it, it has a solid background and border; when you let go it turns **transparent with no border**, so only the lines show over the battlefield. **Hover and use the mouse wheel** to scroll back; the newest lines are at the bottom and older ones fade out toward the top. Its place, size and collapse are remembered.
+
+## With other MechCommander mods
+
+Every MechCommander mod works alone and in any combination. With **[MechCommander SeamlessCoop](https://github.com/mindattic/Mods.BattletechUCU.MechCommander.SeamlessCoop)** installed too, the log names the player commanding each Mech ("Gideonkain's Griffin"), in that player's seat colour, and reports Mechs changing hands. Neither mod needs the other: SeamlessCoop finds this mod's public `BattleLogApi` at runtime, and sends nothing if it isn't there.
+
+## Install
+
+Download `dist/MechCommander.BattleLog.2.4.4-5B.zip` and unzip it into `BATTLETECH-UCU\Mods\` (it holds the folder `Mods.BattletechUCU.MechCommander.BattleLog`). Or build it: `build.ps1` (or `build.cmd`) builds against your UCU install and installs it.
+
+## Settings (`mod.json`)
+
+| Setting | Default | |
+|---|---|---|
+| `ShowEnemies` | `true` | Report what enemy units do |
+| `ShowMoves` | `true` | Report moves with their distance |
+| `ShowStatus` | `true` | Crits, destroyed parts, falls, injuries, deaths, buffs, debuffs |
+| `ShowRounds` | `true` | A line at the start of each round |
+| `MaxLines` | `400` | How many lines the log keeps |
+
+The log only reads the battle: it changes nothing, so co-op battles stay in step.
