@@ -6,6 +6,8 @@ using HarmonyLib;
 using HBS;
 using UnityEngine;
 
+using Mods.BattletechUCU.MechCommander.Shared;
+
 namespace Mods.BattletechUCU.MechCommander.BattleLog.Patches
 {
     /// <summary>

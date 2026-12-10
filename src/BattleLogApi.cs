@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 
+using Mods.BattletechUCU.MechCommander.Shared;
+
 namespace Mods.BattletechUCU.MechCommander.BattleLog
 {
     /// <summary>

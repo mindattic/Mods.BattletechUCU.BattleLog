@@ -3,6 +3,8 @@ using System.IO;
 using System.Reflection;
 using HarmonyLib;
 
+using Mods.BattletechUCU.MechCommander.Shared;
+
 namespace Mods.BattletechUCU.MechCommander.BattleLog
 {
     /// <summary>ModTek entry point (mod.json DLLEntryPoint). Loads settings and applies every Harmony patch in this assembly.</summary>

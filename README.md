@@ -24,11 +24,11 @@ It starts at the lower left. Point at it and a header appears: **drag the header
 
 ## With other MechCommander mods
 
-Every MechCommander mod works alone and in any combination. With **[MechCommander SeamlessCoop](https://github.com/mindattic/Mods.BattletechUCU.MechCommander.SeamlessCoop)** installed too, the log names the player commanding each Mech ("Gideonkain's Griffin"), in that player's seat colour, and reports Mechs changing hands. Neither mod needs the other: SeamlessCoop finds this mod's public `BattleLogApi` at runtime, and sends nothing if it isn't there.
+Every MechCommander mod works alone and in any combination. With **[MechCommander CampaignCoop](https://github.com/mindattic/Mods.BattletechUCU.MechCommander.CampaignCoop)** or **[CareerCoop](https://github.com/mindattic/Mods.BattletechUCU.MechCommander.CareerCoop)** installed too, the log names the player commanding each Mech ("Gideonkain's Griffin"), in that player's seat colour, and reports Mechs changing hands. Neither mod needs the other: the co-op mod finds this mod's public `BattleLogApi` at runtime, and sends nothing if it isn't there.
 
 ## Install
 
-Download `dist/MechCommander.BattleLog.2.4.4-5B.zip` and unzip it into `BATTLETECH-UCU\Mods\` (it holds the folder `Mods.BattletechUCU.MechCommander.BattleLog`). Or build it: `build.ps1` (or `build.cmd`) builds against your UCU install and installs it.
+Download `dist/MechCommander.BattleLog.2.4.4-5B.zip` and unzip it into `BATTLETECH-UCU\Mods\` (it holds the folder `Mods.BattletechUCU.MechCommander.BattleLog`). Or build it: `build.ps1` (or `build.cmd`) builds against your UCU install and installs it. It uses [MechCommander Shared](https://github.com/mindattic/Mods.BattletechUCU.MechCommander.Shared) beside this folder (cloned there if missing), the one build every MechCommander mod shares; its nightly UCU watch keeps this mod on UCU's newest release.
 
 ## Settings (`mod.json`)
 

@@ -11,7 +11,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="..\src\LogRules.cs" Link="LogRules.cs" />
-    <Compile Include="..\src\SettingsReader.cs" Link="SettingsReader.cs" />
+    <Compile Include="..\..\Mods.BattletechUCU.MechCommander.Shared\src\Common\SettingsReader.cs" Link="SettingsReader.cs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />

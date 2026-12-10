@@ -4,6 +4,8 @@ using BattleTech;
 using UnityEngine;
 using UnityEngine.UI;
 
+using Mods.BattletechUCU.MechCommander.Shared;
+
 namespace Mods.BattletechUCU.MechCommander.BattleLog.Patches
 {
     /// <summary>

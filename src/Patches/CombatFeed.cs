@@ -7,6 +7,8 @@ using BattleTech.UI;
 using HarmonyLib;
 using UnityEngine;
 
+using Mods.BattletechUCU.MechCommander.Shared;
+
 namespace Mods.BattletechUCU.MechCommander.BattleLog.Patches
 {
     /// <summary>
