@@ -46,11 +46,12 @@ public class LogRulesTests
     }
 
     [Test]
-    public void LinesFadeTowardTheTop()
+    public void NewestOnTopOlderFadeToNothingAtTheBottom()
     {
-        Assert.That(LogRules.Fade(200, 20, 60), Is.EqualTo(1));
-        Assert.That(LogRules.Fade(-10, 20, 60), Is.EqualTo(0));
-        Assert.That(LogRules.Fade(20, 20, 60), Is.EqualTo(0.5f).Within(0.001));
+        Assert.That(LogRules.Fade(-10, 20, 200), Is.EqualTo(1), "the newest line, at the top, is solid");
+        Assert.That(LogRules.Fade(90, 20, 200), Is.EqualTo(0.5f).Within(0.001), "halfway down: half transparent");
+        Assert.That(LogRules.Fade(190, 20, 200), Is.EqualTo(0), "at the bottom edge: transparent");
+        Assert.That(LogRules.Fade(250, 20, 200), Is.EqualTo(0), "past the bottom: trimmed");
     }
 
     [Test]

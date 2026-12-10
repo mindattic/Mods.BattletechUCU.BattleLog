@@ -20,7 +20,7 @@ Locust sprints 168 m.
 
 ## The window
 
-It starts at the lower left. Point at it and a header appears: **drag the header** to move it, **drag the corner grip** to resize it, **click –** to collapse it to a small tab (click the tab to open it again). While you move or resize it, it has a solid background and border; when you let go it turns **transparent with no border**, so only the lines show over the battlefield. **Hover and use the mouse wheel** to scroll back; the newest lines are at the bottom and older ones fade out toward the top. Its place, size and collapse are remembered.
+It starts at the lower left. Point at it and a header appears: **drag the header** to move it, **drag the corner grip** to resize it, **click –** to collapse it to a small tab (click the tab to open it again). While you move or resize it, it has a solid background and border; when you let go it turns **transparent with no border**, so only the lines show over the battlefield. **Hover and use the mouse wheel** to scroll back; the newest line is at the top and older ones fade as they move down, gone at the bottom edge. Its place, size and collapse are remembered.
 
 ## With other BattletechUCU mods
 

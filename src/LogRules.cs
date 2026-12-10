@@ -184,14 +184,16 @@ namespace Mods.BattletechUCU.BattleLog
         public static string RoundLine(int round) => "Round " + round;
 
         /// <summary>
-        /// How opaque a line is: lines fade out toward the top of the window. top = the line's top relative to the text
-        /// area's top (px), height = its height, fade = the fading band's height. 1 below the band, 0 at the very top.
+        /// How opaque a line is (owner, 2026-12-10): the newest line is at the top and lines fade as they move down, at a
+        /// rate set by the window's height, so a line is fully transparent exactly at the bottom edge. top = the line's top
+        /// relative to the text area's top (px), height = its height, window = the text area's height. Lines at or past
+        /// the bottom are 0 and not drawn (trimmed).
         /// </summary>
-        public static float Fade(float top, float height, float fade)
+        public static float Fade(float top, float height, float window)
         {
-            if (fade <= 0) return 1;
+            if (window <= 0) return 0;
             float mid = top + height * 0.5f;
-            return Math.Max(0, Math.Min(1, mid / fade));
+            return Math.Max(0, Math.Min(1, 1 - mid / window));
         }
 
         /// <summary>The weapon category as a damage word ("energy", "ballistic", "missile", "support", "melee"), or null.</summary>
@@ -202,7 +204,7 @@ namespace Mods.BattletechUCU.BattleLog
         /// one popup at startup; Shared's ModNews). No keys: every control is a click or the mouse wheel.</summary>
         public static (string title, string text) RulesPopup(string version) =>
             ("BATTLE LOG v" + version,
-             "Every shot, hit chance, location, damage and move, one line each, at the lower left.\n\n"
+             "Every shot, hit chance, location, damage and move, one line each, at the lower left; the newest on top, older ones fading out toward the bottom.\n\n"
              + "\u2022 Point at the log to scroll it with the mouse wheel; NEWEST jumps back to the latest line.\n"
              + "\u2022 Drag its top bar to move it, its corner to resize it; the dash collapses it to a tab.\n"
              + "\u2022 Older lines fade at the top. Your side is white, allies blue, enemies red.\n"

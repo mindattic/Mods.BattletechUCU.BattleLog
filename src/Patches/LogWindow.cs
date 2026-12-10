@@ -130,7 +130,7 @@ namespace Mods.BattletechUCU.BattleLog.Patches
                 else if (e.rawType == EventType.MouseUp && (_drag || _resize)) { _drag = _resize = false; Save(); e.Use(); }
                 else if (e.type == EventType.ScrollWheel && hover)
                 {
-                    _scroll = Mathf.Max(0, _scroll - e.delta.y * _fontSize * 0.8f);
+                    _scroll = Mathf.Max(0, _scroll + e.delta.y * _fontSize * 0.8f); // wheel down: older lines
                     e.Use();
                 }
 
@@ -145,7 +145,7 @@ namespace Mods.BattletechUCU.BattleLog.Patches
                     GUI.Label(grip, "◢", _button);
                 }
 
-                // Lines: newest at the bottom, scrolled back by _scroll, fading out toward the top.
+                // Lines: newest at the top, scrolled back by _scroll, fading out toward the bottom.
                 var area = new Rect(r.x + 8, r.y + headerH, r.width - 16, r.height - headerH - (hover ? grip.height : 4));
                 Lines(area, hover);
             }
@@ -190,9 +190,9 @@ namespace Mods.BattletechUCU.BattleLog.Patches
             }
             if (_lines.Count == 0 || area.height <= 0 || area.width <= 20) return;
 
-            // Heights, newest first, until the visible area (plus what is scrolled back) is filled.
-            float y = area.height + _scroll, total = 0;
-            float fade = _fontSize * 3.5f;
+            // Newest first from the top, scrolled back by _scroll; each line fades with its distance down the window and
+            // is transparent at the bottom edge (LogRules.Fade); nothing is drawn past it.
+            float y = -_scroll, total = 0;
             var content = new GUIContent();
             GUI.BeginGroup(area);
             for (int i = _lines.Count - 1; i >= 0; i--)
@@ -200,14 +200,15 @@ namespace Mods.BattletechUCU.BattleLog.Patches
                 content.text = _lines[i].Text;
                 float h = _text.CalcHeight(content, area.width);
                 total += h;
-                y -= h;
-                if (y > area.height) continue;     // below the view (scrolled back past it)
-                if (y + h < 0) { if (total > _scroll + area.height * 3) break; continue; }
+                float top = y;
+                y += h;
+                if (top >= area.height) { if (total > _scroll + area.height * 3) break; continue; } // past the bottom: trimmed
+                if (y <= 0) continue;              // above the view (scrolled back past it)
                 if (Event.current.type != EventType.Repaint) continue;
-                float alpha = LogRules.Fade(y, h, fade);
+                float alpha = LogRules.Fade(top, h, area.height);
                 if (alpha <= 0.01f) continue;
                 Color colour = Look.Hex(_lines[i].Colour, Look.Text);
-                var at = new Rect(0, y, area.width, h);
+                var at = new Rect(0, top, area.width, h);
                 // A dark shadow keeps the text readable over the battlefield with no background.
                 _text.normal.textColor = new Color(0, 0, 0, 0.85f * alpha);
                 GUI.Label(new Rect(at.x + 1, at.y + 1, at.width, at.height), content, _text);
@@ -219,7 +220,7 @@ namespace Mods.BattletechUCU.BattleLog.Patches
             if (_scroll > 0 && total > _total && _total > 0) _scroll += total - _total;
             _total = total;
             _scroll = Mathf.Clamp(_scroll, 0, Mathf.Max(0, total - area.height));
-            if (hover && _scroll > 0 && GUI.Button(new Rect(area.xMax - 90, area.yMax - _fontSize * 1.4f, 90, _fontSize * 1.4f), "NEWEST ▼", _button)) _scroll = 0;
+            if (hover && _scroll > 0 && GUI.Button(new Rect(area.xMax - 90, area.y, 90, _fontSize * 1.4f), "NEWEST ▲", _button)) _scroll = 0;
         }
 
         GameObject _catcher;
