@@ -27,6 +27,7 @@ namespace Mods.BattletechUCU.BattleLog
         public static void Init(string modDirectory, string settingsJson)
         {
             Log.Open(Path.Combine(modDirectory, "Mods.BattletechUCU.BattleLog.log"));
+            ShopAmmo.Install();
             try
             {
                 if (!string.IsNullOrEmpty(settingsJson))
