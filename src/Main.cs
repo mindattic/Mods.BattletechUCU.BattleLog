@@ -43,6 +43,8 @@ namespace Mods.BattletechUCU.BattleLog
                 Settings = new ModSettings();
             }
             LogRules.Book.Max = Math.Max(50, Settings.MaxLines);
+            var news = LogRules.RulesPopup(Main.ModVersion);
+            ModNews.Add("BattleLog", news.title, news.text); // its section of the startup NEWS popup
             Log.Info("Mods.BattletechUCU.BattleLog loaded v" + Main.ModVersion + " | ShowEnemies=" + Settings.ShowEnemies +
                      " ShowMoves=" + Settings.ShowMoves + " ShowStatus=" + Settings.ShowStatus + " ShowRounds=" + Settings.ShowRounds + " MaxLines=" + Settings.MaxLines);
             try

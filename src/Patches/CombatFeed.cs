@@ -296,7 +296,7 @@ namespace Mods.BattletechUCU.BattleLog.Patches
     {
         static void Postfix(CombatGameState Combat)
         {
-            try { Feed.Start(Combat); RulesPopup.ShowOnce(); }
+            try { Feed.Start(Combat); }
             catch (Exception e) { Log.Error("could not start the battle log", e); }
         }
     }

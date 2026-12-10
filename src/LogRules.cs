@@ -198,8 +198,8 @@ namespace Mods.BattletechUCU.BattleLog
         public static string DamageKind(bool energy, bool ballistic, bool missile, bool support, bool melee) =>
             energy ? "energy" : ballistic ? "ballistic" : missile ? "missile" : melee ? "melee" : support ? "support" : null;
     
-        /// <summary>The battle log's rules popup (owner, 2026-12-10: each loaded mod explains itself in one popup), shown
-        /// the first time a battle starts. No keys: every control is a click or the mouse wheel.</summary>
+        /// <summary>The battle log's section of the startup NEWS popup (owner, 2026-12-10: the loaded mods' instructions in
+        /// one popup at startup; Shared's ModNews). No keys: every control is a click or the mouse wheel.</summary>
         public static (string title, string text) RulesPopup(string version) =>
             ("BATTLE LOG v" + version,
              "Every shot, hit chance, location, damage and move, one line each, at the lower left.\n\n"
