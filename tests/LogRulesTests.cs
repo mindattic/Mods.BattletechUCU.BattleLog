@@ -60,4 +60,14 @@ public class LogRulesTests
         foreach (string s in new[] { "a", "b", "b", "c", "d" }) book.Add(s);
         Assert.That(book.Snapshot().ConvertAll(e => e.Text), Is.EqualTo(new[] { "b", "c", "d" }));
     }
+
+    [Test]
+    public void RulesPopupExplainsTheWindowWithoutKeys()
+    {
+        var r = LogRules.RulesPopup("2.4.4-5B");
+        Assert.That(r.title, Is.EqualTo("BATTLE LOG v2.4.4-5B"));
+        Assert.That(r.text, Does.Contain("mouse wheel"));
+        Assert.That(r.text, Does.Contain("Drag"));
+        Assert.That(r.text, Does.Not.Match(@"\b(F\d+|PageUp|PageDown|Ctrl|Shift|press)\b"));
+    }
 }

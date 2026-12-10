@@ -11,7 +11,7 @@ using Mods.BattletechUCU.Shared;
 namespace Mods.BattletechUCU.BattleLog.Patches
 {
     /// <summary>
-    /// The game's own look for the log window, as BattletechUCU SeamlessCoop's COOP screens use it: colours from the game's
+    /// The game's own look for the log window, as the co-op mods' COOP screens use it: colours from the game's
     /// palette (UIManager.UIColorRefs), the font the game's text is made from (its most-used TextMeshPro font's Unity
     /// font, read by reflection), with hand-matched fallbacks.
     /// </summary>

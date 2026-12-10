@@ -70,7 +70,7 @@ namespace Mods.BattletechUCU.BattleLog
             return sb + (rear ? " (rear)" : "");
         }
 
-        /// <summary>"Gideonkain's Atlas" when a player commands it (SeamlessCoop), else the unit's own name.</summary>
+        /// <summary>"Gideonkain's Atlas" when a player commands it (CampaignCoop / CareerCoop), else the unit's own name.</summary>
         public static string Unit(string player, string unit) => string.IsNullOrEmpty(player) ? unit : player + "'s " + unit;
 
         /// <summary>0.774 -> "77%".</summary>
@@ -197,5 +197,15 @@ namespace Mods.BattletechUCU.BattleLog
         /// <summary>The weapon category as a damage word ("energy", "ballistic", "missile", "support", "melee"), or null.</summary>
         public static string DamageKind(bool energy, bool ballistic, bool missile, bool support, bool melee) =>
             energy ? "energy" : ballistic ? "ballistic" : missile ? "missile" : melee ? "melee" : support ? "support" : null;
+    
+        /// <summary>The battle log's rules popup (owner, 2026-12-10: each loaded mod explains itself in one popup), shown
+        /// the first time a battle starts. No keys: every control is a click or the mouse wheel.</summary>
+        public static (string title, string text) RulesPopup(string version) =>
+            ("BATTLE LOG v" + version,
+             "Every shot, hit chance, location, damage and move, one line each, at the lower left.\n\n"
+             + "\u2022 Point at the log to scroll it with the mouse wheel; NEWEST jumps back to the latest line.\n"
+             + "\u2022 Drag its top bar to move it, its corner to resize it; the dash collapses it to a tab.\n"
+             + "\u2022 Older lines fade at the top. Your side is white, allies blue, enemies red.\n"
+             + "\u2022 With CampaignCoop or CareerCoop installed, each player's Mechs carry the player's name and seat colour.");
     }
 }
