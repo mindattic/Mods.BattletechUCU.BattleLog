@@ -78,7 +78,7 @@ public class GameFileTests
         string[] zips = Directory.GetFiles(Path.Combine(Root, "dist"), "*.zip").Select(Path.GetFileName).ToArray();
         Assert.That(zips, Is.EqualTo(new[] { "BattleLog." + version + ".zip" }), "dist holds only BattleLog.<UCU>.zip");
         using var zip = ZipFile.OpenRead(Path.Combine(Root, "dist", zips[0]));
-        Assert.That(zip.Entries.Select(e => e.FullName).OrderBy(n => n), Is.EqualTo(new[]
+        Assert.That(zip.Entries.Select(e => e.FullName).OrderBy(n => n, StringComparer.Ordinal), Is.EqualTo(new[]
         {
             "Mods.BattletechUCU.BattleLog/Mods.BattletechUCU.BattleLog.dll",
             "Mods.BattletechUCU.BattleLog/mod.json",
