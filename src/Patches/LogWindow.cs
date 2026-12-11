@@ -6,6 +6,8 @@ using UnityEngine.UI;
 
 using Mods.BattletechUCU.Shared;
 
+using Look = Mods.BattletechUCU.Shared.GameLook;
+
 namespace Mods.BattletechUCU.BattleLog.Patches
 {
     /// <summary>
