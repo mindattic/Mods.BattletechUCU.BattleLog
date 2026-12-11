@@ -184,8 +184,9 @@ namespace Mods.BattletechUCU.BattleLog
         public static string RoundLine(int round) => "Round " + round;
 
         /// <summary>
-        /// How opaque a line is (owner, 2026-12-10): the newest line is at the top and lines fade as they move down, at a
-        /// rate set by the window's height, so a line is fully transparent exactly at the bottom edge. top = the line's top
+        /// How opaque a line is (owner, 2026-12-10): the newest line is added at the top and pushes older ones down. A line
+        /// stays solid until it nears the bottom edge, then fades out over the fade zone (FadeZone, sized from the window
+        /// height the player drags), and is fully transparent as its middle reaches the bottom edge. top = the line's top
         /// relative to the text area's top (px), height = its height, window = the text area's height. Lines at or past
         /// the bottom are 0 and not drawn (trimmed).
         /// </summary>
@@ -193,8 +194,13 @@ namespace Mods.BattletechUCU.BattleLog
         {
             if (window <= 0) return 0;
             float mid = top + height * 0.5f;
-            return Math.Max(0, Math.Min(1, 1 - mid / window));
+            return Math.Max(0, Math.Min(1, (window - mid) / FadeZone(height, window)));
         }
+
+        /// <summary>The height (px) over which a line fades out at the bottom: a quarter of the window, at least two lines,
+        /// never more than the whole window. A taller window fades over more pixels, a short one over fewer.</summary>
+        public static float FadeZone(float lineHeight, float window) =>
+            Math.Max(1f, Math.Min(window, Math.Max(window * 0.25f, lineHeight * 2)));
 
         /// <summary>The weapon category as a damage word ("energy", "ballistic", "missile", "support", "melee"), or null.</summary>
         public static string DamageKind(bool energy, bool ballistic, bool missile, bool support, bool melee) =>
@@ -204,10 +210,10 @@ namespace Mods.BattletechUCU.BattleLog
         /// one popup at startup; Shared's ModNews). No keys: every control is a click or the mouse wheel.</summary>
         public static (string title, string text) RulesPopup(string version) =>
             ("BATTLE LOG v" + version,
-             "Every shot, hit chance, location, damage and move, one line each, at the lower left; the newest on top, older ones fading out toward the bottom.\n\n"
+             "Every shot, hit chance, location, damage and move, one line each, at the lower left; the newest on top, pushing older ones down; they fade out as they reach the bottom edge.\n\n"
              + "\u2022 Point at the log to scroll it with the mouse wheel; NEWEST jumps back to the latest line.\n"
              + "\u2022 Drag its top bar to move it, its corner to resize it; the dash collapses it to a tab.\n"
-             + "\u2022 Older lines fade at the top. Your side is white, allies blue, enemies red.\n"
+             + "\u2022 Older lines fade out as they reach the bottom. Your side is white, allies blue, enemies red.\n"
              + "\u2022 With CampaignCoop or CareerCoop installed, each player's Mechs carry the player's name and seat colour.");
     }
 }

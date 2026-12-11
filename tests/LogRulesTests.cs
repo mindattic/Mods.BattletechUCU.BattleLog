@@ -49,9 +49,20 @@ public class LogRulesTests
     public void NewestOnTopOlderFadeToNothingAtTheBottom()
     {
         Assert.That(LogRules.Fade(-10, 20, 200), Is.EqualTo(1), "the newest line, at the top, is solid");
-        Assert.That(LogRules.Fade(90, 20, 200), Is.EqualTo(0.5f).Within(0.001), "halfway down: half transparent");
+        Assert.That(LogRules.Fade(90, 20, 200), Is.EqualTo(1), "halfway down: still solid");
+        Assert.That(LogRules.Fade(165, 20, 200), Is.EqualTo(0.5f).Within(0.001), "in the bottom quarter: fading");
         Assert.That(LogRules.Fade(190, 20, 200), Is.EqualTo(0), "at the bottom edge: transparent");
         Assert.That(LogRules.Fade(250, 20, 200), Is.EqualTo(0), "past the bottom: trimmed");
+    }
+
+    [Test]
+    public void TheFadeZoneFollowsTheWindowHeight()
+    {
+        Assert.That(LogRules.FadeZone(20, 800), Is.EqualTo(200), "a tall window fades over its bottom quarter");
+        Assert.That(LogRules.FadeZone(20, 100), Is.EqualTo(40), "a short one over at least two lines");
+        Assert.That(LogRules.FadeZone(20, 30), Is.EqualTo(30), "never more than the window");
+        Assert.That(LogRules.Fade(590, 20, 800), Is.EqualTo(1), "tall window: solid just above the zone");
+        Assert.That(LogRules.Fade(690, 20, 800), Is.EqualTo(0.5f).Within(0.001), "tall window: half way through the zone");
     }
 
     [Test]

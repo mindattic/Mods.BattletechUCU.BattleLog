@@ -13,7 +13,8 @@ namespace Mods.BattletechUCU.BattleLog.Patches
     /// header to move it, drag the corner grip to resize it, and click the button to collapse it to a small tab (click
     /// the tab to expand it again). While you drag or resize it has a solid background and a solid rectangle border; once
     /// you let go it turns transparent with no border, and only the lines show. Hover and use the mouse wheel to scroll
-    /// back; newest lines are at the bottom, and lines fade out toward the top. Position, size and collapse are kept in
+    /// back; the newest line is added at the top and pushes older ones down, which fade out as they reach the bottom edge
+    /// (LogRules.Fade, sized from the window height). Position, size and collapse are kept in
     /// Unity PlayerPrefs. Only in battle.
     /// </summary>
     internal sealed class LogWindow : MonoBehaviour
@@ -190,8 +191,8 @@ namespace Mods.BattletechUCU.BattleLog.Patches
             }
             if (_lines.Count == 0 || area.height <= 0 || area.width <= 20) return;
 
-            // Newest first from the top, scrolled back by _scroll; each line fades with its distance down the window and
-            // is transparent at the bottom edge (LogRules.Fade); nothing is drawn past it.
+            // Newest first from the top, scrolled back by _scroll; a line is solid until it nears the bottom, fades over a
+            // zone sized from the window height, and is transparent at the bottom edge (LogRules.Fade); nothing is drawn past it.
             float y = -_scroll, total = 0;
             var content = new GUIContent();
             GUI.BeginGroup(area);
