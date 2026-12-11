@@ -3,9 +3,9 @@
 A ModTek/Harmony mod for **BATTLETECH UCU**: a battle log window at the lower left, one sentence per event (every shot with its hit chance, location and damage; every move with its distance; orders; crits, destroyed parts, deaths; rounds) for every side. Part of the owner's **BattletechUCU** mods (2026-12-10).
 
 ## Naming (owner's rule, 2026-12-10)
-- Repo, GitHub `mindattic/Mods.BattletechUCU.BattleLog`, game Mods folder, DLL, log, mod.json Name, C# namespace: `Mods.BattletechUCU.BattleLog` (one name, no hyphen). Harmony ID `mindattic.Mods.BattletechUCU.BattleLog`.
+- Repo, GitHub `mindattic/Mods.BattletechUCU.BattleLog`, DLL, log, mod.json Name, C# namespace: `Mods.BattletechUCU.BattleLog` (one name, no hyphen). Harmony ID `mindattic.Mods.BattletechUCU.BattleLog`. The zip and the folder in it, which is also the game Mods folder, add the release: `Mods.BattletechUCU.BattleLog.<UCU release>.zip` holds `Mods.BattletechUCU.BattleLog.<UCU release>\` (owner, 2026-12-11); deploy hands `imported\` and `modstate.json` from any older folder of the mod to the new one and removes the old (Shared `tools\adopt-mod-folders.ps1`).
 - Version = the UCU release it is built for: first line of `TARGET_VERSION.txt`, equal to mod.json `Version`.
-- **Hard rule:** the only file in `dist\` is `BattleLog.<UCU release>.zip` holding `Mods.BattletechUCU.BattleLog\{dll, mod.json}`. Every build writes it; commit it with each release.
+- **Hard rule:** the only file in `dist\` is `Mods.BattletechUCU.BattleLog.<UCU release>.zip` holding `Mods.BattletechUCU.BattleLog\{dll, mod.json}`. Every build writes it; commit it with each release.
 
 ## Works with every BattletechUCU mod, in any combination (owner's rule, 2026-12-10)
 - No reference to, and no `DependsOn` on, another mod. Other mods reach this one through `src/BattleLogApi.cs` (public static: `SetPlayerNames(string, Func<object,string>)`, `SetPlayerColours(string, Func<object,string>)`, `Post(string, string)`), found by its full type name at runtime. **Never change those signatures** (`GameFileTests.ApiContractIsUnchanged`). The co-op mods' `BattleLogBridge.cs` (in BattletechUCU Shared, src\Coop\Patches) is the caller.

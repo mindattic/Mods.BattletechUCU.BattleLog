@@ -28,7 +28,7 @@ Every BattletechUCU mod works alone and in any combination. With **[BattletechUC
 
 ## Install
 
-Download `dist/BattleLog.2.4.6-5B.zip` and unzip it into `BATTLETECH-UCU\Mods\` (it holds the folder `Mods.BattletechUCU.BattleLog`). Or build it: `build.ps1` (or `build.cmd`) builds against your UCU install and installs it. It uses [BattletechUCU Shared](https://github.com/mindattic/Mods.BattletechUCU.Shared) beside this folder (cloned there if missing), the one build every BattletechUCU mod shares; its nightly UCU watch keeps this mod on UCU's newest release.
+Download `dist/Mods.BattletechUCU.BattleLog.2.4.6-5B.zip` and unzip it into `BATTLETECH-UCU\Mods\` (it holds the folder `Mods.BattletechUCU.BattleLog`). Or build it: `build.ps1` (or `build.cmd`) builds against your UCU install and installs it. It uses [BattletechUCU Shared](https://github.com/mindattic/Mods.BattletechUCU.Shared) beside this folder (cloned there if missing), the one build every BattletechUCU mod shares; its nightly UCU watch keeps this mod on UCU's newest release.
 
 ## Settings (`mod.json`)
 

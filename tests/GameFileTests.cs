@@ -76,12 +76,13 @@ public class GameFileTests
         string version = File.ReadAllLines(Path.Combine(Root, "TARGET_VERSION.txt"))[0].Trim();
         Assert.That(File.ReadAllText(Path.Combine(Root, "mod.json")), Does.Contain("\"Version\": \"" + version + "\""));
         string[] zips = Directory.GetFiles(Path.Combine(Root, "dist"), "*.zip").Select(Path.GetFileName).ToArray();
-        Assert.That(zips, Is.EqualTo(new[] { "BattleLog." + version + ".zip" }), "dist holds only BattleLog.<UCU>.zip");
+        string folder = "Mods.BattletechUCU.BattleLog." + version;
+        Assert.That(zips, Is.EqualTo(new[] { folder + ".zip" }), "dist holds only Mods.BattletechUCU.BattleLog.<UCU>.zip");
         using var zip = ZipFile.OpenRead(Path.Combine(Root, "dist", zips[0]));
         Assert.That(zip.Entries.Select(e => e.FullName).OrderBy(n => n, StringComparer.Ordinal), Is.EqualTo(new[]
         {
-            "Mods.BattletechUCU.BattleLog/Mods.BattletechUCU.BattleLog.dll",
-            "Mods.BattletechUCU.BattleLog/mod.json",
+            folder + "/Mods.BattletechUCU.BattleLog.dll",
+            folder + "/mod.json",
         }));
     }
 }
