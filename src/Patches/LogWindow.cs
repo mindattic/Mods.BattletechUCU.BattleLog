@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using BattleTech;
 using UnityEngine;
-using UnityEngine.UI;
 
 using Mods.BattletechUCU.Shared;
 
@@ -11,13 +10,14 @@ using Look = Mods.BattletechUCU.Shared.GameLook;
 namespace Mods.BattletechUCU.BattleLog.Patches
 {
     /// <summary>
-    /// The log window (owner's design, 2026-12-10). It starts at the lower left. Point at it and a header appears: drag the
-    /// header to move it, drag the corner grip to resize it, and click the button to collapse it to a small tab (click
-    /// the tab to expand it again). While you drag or resize it has a solid background and a solid rectangle border; once
-    /// you let go it turns transparent with no border, and only the lines show. Hover and use the mouse wheel to scroll
-    /// back; the newest line is added at the top and pushes older ones down, which fade out as they reach the bottom edge
-    /// (LogRules.Fade, sized from the window height). Position, size and collapse are kept in
-    /// Unity PlayerPrefs. Only in battle.
+    /// The log window (owner's design, 2026-12-10). It is a Shared FloatingPanel, the same panel as the co-op PARTY list
+    /// (owner, 2026-12-11: one base code for drawing, dragging and collapsing): it starts at the lower left; the mouse away
+    /// it is transparent and only the lines show; pointed at, a white outline and a header with BATTLE LOG, EXPORT, the
+    /// corner button and the collapse button; drag the header to move it (it snaps to an edge when dropped near one), drag
+    /// the corner grip to resize it, collapse it to a "BATTLE LOG  +" tab (click the tab to expand it again). Hover and use
+    /// the mouse wheel to scroll back; the newest line is added at the top and pushes older ones down, which fade out as
+    /// they reach the bottom edge (LogRules.Fade, sized from the window height). Place, size and collapse are kept in Unity
+    /// PlayerPrefs (the same keys as before, so a window the player placed stays put). Only in battle.
     /// </summary>
     internal sealed class LogWindow : MonoBehaviour
     {
@@ -37,40 +37,14 @@ namespace Mods.BattletechUCU.BattleLog.Patches
             catch (Exception e) { _failed = true; Log.Error("could not create the log window", e); }
         }
 
-        const string Pref = "Mods.BattletechUCU.BattleLog.";
-        Rect _frac = new Rect(0.005f, 0.50f, 0.30f, 0.26f); // x, y, width, height as fractions of the screen
-        bool _loaded, _collapsed, _drag, _resize;
-        Vector2 _grab;
+        // Lower left, 30% by 26% of the screen until the player moves it.
+        readonly FloatingPanel _panel = new FloatingPanel("Mods.BattletechUCU.BattleLog", "BATTLE LOG", new Vector2(0.005f, 0.50f), new Vector2(0.30f, 0.26f));
         float _scroll;           // px scrolled back from the newest line
         float _total;            // height of every line at the last layout
         int _seenVersion = -1;
         List<Entry> _lines = new List<Entry>();
         GUIStyle _text, _title, _button;
         int _fontSize;
-
-        void Load()
-        {
-            _loaded = true;
-            try
-            {
-                if (PlayerPrefs.HasKey(Pref + "X"))
-                    _frac = new Rect(PlayerPrefs.GetFloat(Pref + "X"), PlayerPrefs.GetFloat(Pref + "Y"), PlayerPrefs.GetFloat(Pref + "W"), PlayerPrefs.GetFloat(Pref + "H"));
-                _collapsed = PlayerPrefs.GetInt(Pref + "Collapsed", 0) != 0;
-            }
-            catch (Exception e) { Log.Error("could not read the window's saved place", e); }
-        }
-
-        void Save()
-        {
-            try
-            {
-                PlayerPrefs.SetFloat(Pref + "X", _frac.x); PlayerPrefs.SetFloat(Pref + "Y", _frac.y);
-                PlayerPrefs.SetFloat(Pref + "W", _frac.width); PlayerPrefs.SetFloat(Pref + "H", _frac.height);
-                PlayerPrefs.SetInt(Pref + "Collapsed", _collapsed ? 1 : 0);
-                PlayerPrefs.Save();
-            }
-            catch (Exception e) { Log.Error("could not save the window's place", e); }
-        }
 
         void Styles()
         {
@@ -84,111 +58,53 @@ namespace Mods.BattletechUCU.BattleLog.Patches
 
         static bool InBattle => UnityGameInstance.BattleTechGame?.Combat != null;
 
-        Rect Pixels()
-        {
-            float w = Mathf.Clamp(_frac.width * Screen.width, 180, Screen.width), h = Mathf.Clamp(_frac.height * Screen.height, 80, Screen.height);
-            float x = Mathf.Clamp(_frac.x * Screen.width, 0, Screen.width - w), y = Mathf.Clamp(_frac.y * Screen.height, 0, Screen.height - h);
-            return new Rect(x, y, w, h);
-        }
-
-        void Store(Rect r) => _frac = new Rect(r.x / Screen.width, r.y / Screen.height, r.width / Screen.width, r.height / Screen.height);
-
         void OnGUI()
         {
             try
             {
-                if (!InBattle) { _drag = _resize = false; if (Event.current.type == EventType.Repaint) Catch(default(Rect), false); return; }
-                if (!_loaded) Load();
+                if (!InBattle) { _barDrag = false; _panel.Hide(); return; }
                 Look.Begin();
                 Styles();
                 GUI.depth = -50;
 
+                // The panel draws the frame and header and handles moving, resizing, the corner button and collapsing.
+                Rect? drawn = _panel.Draw(Vector2.zero, _fontSize);
+                if (drawn == null) { _barDrag = false; return; }
+                Rect content = drawn.Value;
                 Event e = Event.current;
-                Rect r = Pixels();
-                float headerH = _fontSize * 1.7f;
-                var header = new Rect(r.x, r.y, r.width, headerH);
-                var tab = new Rect(r.x, r.y, Mathf.Max(_fontSize * 9f, 150), headerH);
-                bool hover = (_collapsed ? tab : r).Contains(e.mousePosition) || _drag || _resize || _barDrag;
-                if (e.type == EventType.Repaint) Catch(_collapsed ? tab : r, hover);
+                bool hover = _panel.Hover || _barDrag;
 
-                if (_collapsed) { Collapsed(tab, e); return; }
-
-                var button = new Rect(header.xMax - headerH, header.y, headerH, headerH);
+                // EXPORT at the right of the header's free space, a notice ("SAVED TO YOUR DESKTOP") to its left.
+                Rect extra = _panel.Extra;
                 float exportW = _button.CalcSize(new GUIContent("EXPORT")).x + _fontSize;
-                var export = new Rect(button.x - exportW - 4, header.y, exportW, headerH);
-                var grip = new Rect(r.xMax - headerH * 0.7f, r.yMax - headerH * 0.7f, headerH * 0.7f, headerH * 0.7f);
-
-                // Input: header drags, grip resizes, button collapses, wheel scrolls.
-                if (e.type == EventType.MouseDown && e.button == 0)
-                {
-                    if (button.Contains(e.mousePosition)) { _collapsed = true; Save(); e.Use(); return; }
-                    if (hover && export.Contains(e.mousePosition)) { Export(); e.Use(); return; }
-                    if (grip.Contains(e.mousePosition)) { _resize = true; _grab = new Vector2(r.xMax, r.yMax) - e.mousePosition; e.Use(); }
-                    else if (header.Contains(e.mousePosition)) { _drag = true; _grab = e.mousePosition - r.position; e.Use(); }
-                }
-                else if (e.type == EventType.MouseDrag && (_drag || _resize))
-                {
-                    if (_drag) { Vector2 to = e.mousePosition - _grab; r.position = to; }
-                    else { Vector2 corner = e.mousePosition + _grab; r.width = Mathf.Max(180, corner.x - r.x); r.height = Mathf.Max(80, corner.y - r.y); }
-                    Store(r);
-                    e.Use();
-                }
-                else if (e.rawType == EventType.MouseUp && (_drag || _resize)) { _drag = _resize = false; Save(); e.Use(); }
+                var export = extra.width >= exportW ? new Rect(extra.xMax - exportW, extra.y + 2, exportW, extra.height - 4) : default(Rect); // too narrow: no EXPORT
+                if (e.type == EventType.MouseDown && e.button == 0 && _panel.Hover && export.width > 0 && export.Contains(e.mousePosition)) { Export(); e.Use(); }
                 else if (e.type == EventType.ScrollWheel && hover)
                 {
                     _scroll = Mathf.Max(0, _scroll + e.delta.y * _fontSize * 0.8f); // wheel down: older lines
                     e.Use();
                 }
-
-                // Frame: solid with a border while moving or resizing; otherwise nothing (transparent) and, on hover, the header.
-                bool moving = _drag || _resize;
-                if (moving) { Look.Box(r, new Color(Look.Panel.r, Look.Panel.g, Look.Panel.b, 0.92f)); Look.Outline(r, Look.Frame, 2); }
-                if (hover)
+                if (_panel.Hover && export.width > 0)
                 {
-                    Look.Box(header, new Color(Look.Band.r, Look.Band.g, Look.Band.b, 0.9f));
-                    bool notice = _notice != null && Time.realtimeSinceStartup < _noticeUntil;
-                    GUI.Label(new Rect(header.x + 8, header.y, export.x - header.x - 12, headerH), notice ? _notice : "BATTLE LOG", _title);
+                    if (_notice != null && Time.realtimeSinceStartup < _noticeUntil)
+                        GUI.Label(new Rect(extra.x, extra.y, Mathf.Max(0, export.x - extra.x - 6), extra.height), _notice, _title);
                     Look.Outline(export, Look.Line, 1);
                     GUI.Label(export, "EXPORT", _button);
-                    GUI.Label(button, "–", _button);
-                    GUI.Label(grip, "◢", _button);
                 }
 
-                // Lines: newest at the top, scrolled back by _scroll, fading out toward the bottom.
-                var area = new Rect(r.x + 8, r.y + headerH, r.width - 16, r.height - headerH - (hover ? grip.height : 4));
+                // Lines: newest at the top, scrolled back by _scroll, fading out toward the bottom; clear of the resize grip on hover.
+                float grip = _panel.HeaderHeight * 0.7f;
+                var area = new Rect(content.x + 8, content.y, content.width - 16, content.height - (_panel.Hover ? grip : 4));
                 Lines(area, hover);
             }
             catch (Exception ex)
             {
                 _failed = true;
                 enabled = false;
-                Catch(default(Rect), false);
+                _panel.Off();
                 Log.Error("the log window failed and is off for this session", ex);
             }
         }
-
-        void Collapsed(Rect tab, Event e)
-        {
-            if (e.type == EventType.MouseDown && e.button == 0 && tab.Contains(e.mousePosition))
-            {
-                _drag = true; _grab = e.mousePosition - tab.position; _moved = false; e.Use();
-            }
-            else if (e.type == EventType.MouseDrag && _drag)
-            {
-                Rect r = Pixels(); r.position = e.mousePosition - _grab; Store(r); _moved = true; e.Use();
-            }
-            else if (e.rawType == EventType.MouseUp && _drag)
-            {
-                _drag = false;
-                if (!_moved) _collapsed = false; // a click (no drag) expands it
-                Save(); e.Use();
-            }
-            if (_drag && _moved) { Look.Box(tab, Look.Panel); Look.Outline(tab, Look.Frame, 2); }
-            else { Look.Box(tab, new Color(Look.Band.r, Look.Band.g, Look.Band.b, 0.85f)); Look.Outline(tab, Look.Line, 1); }
-            GUI.Label(new Rect(tab.x + 8, tab.y, tab.width - 16, tab.height), "BATTLE LOG  +", _title);
-        }
-
-        bool _moved;
 
         // Line heights, cached: only lines added since the last layout are measured, unless the width or font changed.
         float[] _heights = new float[0];
@@ -312,35 +228,6 @@ namespace Mods.BattletechUCU.BattleLog.Patches
             }
             catch (Exception ex) { _notice = "EXPORT FAILED"; Log.Error("could not export the log", ex); }
             _noticeUntil = Time.realtimeSinceStartup + 5f;
-        }
-
-        GameObject _catcher;
-        RectTransform _catchRect;
-
-        /// <summary>An invisible uGUI image under the window while you point at it: IMGUI doesn't stop clicks reaching the battlefield.</summary>
-        void Catch(Rect r, bool on)
-        {
-            if (_catcher == null && on)
-            {
-                _catcher = new GameObject("Mods.BattletechUCU.BattleLog.ClickCatcher");
-                DontDestroyOnLoad(_catcher);
-                Canvas canvas = _catcher.AddComponent<Canvas>();
-                canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-                canvas.sortingOrder = 31998;
-                _catcher.AddComponent<GraphicRaycaster>();
-                var img = new GameObject("Area");
-                img.transform.SetParent(_catcher.transform, false);
-                Image image = img.AddComponent<Image>();
-                image.color = new Color(0, 0, 0, 0);
-                image.raycastTarget = true;
-                _catchRect = image.rectTransform;
-                _catchRect.anchorMin = _catchRect.anchorMax = _catchRect.pivot = Vector2.zero;
-            }
-            if (_catcher == null) return;
-            if (_catcher.activeSelf != on) _catcher.SetActive(on);
-            if (!on) return;
-            _catchRect.anchoredPosition = new Vector2(r.x, Screen.height - r.yMax);
-            _catchRect.sizeDelta = new Vector2(r.width, r.height);
         }
     }
 }

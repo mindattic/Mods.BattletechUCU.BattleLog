@@ -12,7 +12,7 @@ A ModTek/Harmony mod for **BATTLETECH UCU**: a battle log window at the lower le
 - Read-only in battle: listen to the game's messages and postfix-read values; never change combat state, so co-op stays deterministic.
 
 ## Layout
-- `src/Main.cs` entry point and settings; `src/LogRules.cs` all wording, the line book and fading (pure, unit-tested); `src/BattleLogApi.cs` the public hook; `src/Patches/CombatFeed.cs` the battle listeners and patches; `src/Patches/LogWindow.cs` the IMGUI window; `src/Patches/Look.cs` the game's palette and font.
+- `src/Main.cs` entry point and settings; `src/LogRules.cs` all wording, the line book and fading (pure, unit-tested); `src/BattleLogApi.cs` the public hook; `src/Patches/CombatFeed.cs` the battle listeners and patches; `src/Patches/LogWindow.cs` the IMGUI window, drawn on Shared's `FloatingPanel` (src\Common: frame, header, drag, resize, corner, collapse; the same panel as the co-op PARTY list); Shared's `GameLook` the game's palette and font.
 - Built by BattletechUCU Shared (owner, 2026-12-10): the csproj sets `ModName` and imports `..\Mods.BattletechUCU.Shared\build\Mod.targets` (references, version, dist zip, deploy); `Log` and `SettingsReader` are Shared's `src\Common` (namespace `Mods.BattletechUCU.Shared`), compiled in. Shared changes need `/crossrepo`. Shared's nightly UCU watch bumps, tests, pushes and deploys this mod too (`tools\mods.json`). `build.ps1` / `test.ps1` call Shared's `tools\build-mod.ps1` / `tools\test-mod.ps1` and deploy to `<GameDir>\Mods\Mods.BattletechUCU.BattleLog`. `tests/` (NUnit): rules, patch targets against UCU's DLL, the API contract, the package.
 
 ## Where the facts come from (UCU 2.4.4-5B)
@@ -25,4 +25,4 @@ A ModTek/Harmony mod for **BATTLETECH UCU**: a battle log window at the lower le
 - UCU's game code is closed: decompile `BattleTech_Data\Managed\Assembly-CSharp.dll` with ilspycmd; never commit decompiled code or game DLLs.
 - A patch must never stop the game: catch, log to `Mods.BattletechUCU.BattleLog.log`, carry on.
 - Don't reference Newtonsoft.Json; settings go through Shared's `SettingsReader`.
-- The window looks like the game (Look.cs); no hotkeys: every control is a mouse action.
+- The window looks like the game (Shared's GameLook) and moves, resizes and collapses through Shared's FloatingPanel: change those there, not here; no hotkeys: every control is a mouse action.

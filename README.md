@@ -20,7 +20,7 @@ Locust sprints 168 m.
 
 ## The window
 
-It starts at the lower left. Point at it and a header appears: **drag the header** to move it, **drag the corner grip** to resize it, **click –** to collapse it to a small tab (click the tab to open it again). While you move or resize it, it has a solid background and border; when you let go it turns **transparent with no border**, so only the lines show over the battlefield. **Hover and use the mouse wheel** to scroll back; each new line is added at the top and pushes the older ones down. Lines stay solid until they near the bottom edge, then fade out and are gone at the edge. The fade zone is a quarter of the window height (at least two lines), so it follows the size you drag the window to. The log keeps the **whole battle**: drag the **scroll bar** on its right edge (or click its track to page) to review everything since the first shot; **NEWEST** jumps back. **EXPORT** in the header saves the whole battle as a `.txt` on your desktop ("Battle Log <date> <time>.txt", oldest line first). Its place, size and collapse are remembered.
+It starts at the lower left. With the mouse away it is **transparent**, so only the lines show over the battlefield. Point at it and it gets a white outline and a header: **drag the header** to move it (dropped near an edge, it snaps against it), **drag the corner grip** to resize it, the **corner button** sends it to the next corner, and **–** collapses it to a small **BATTLE LOG +** tab (click the tab to open it again, or drag it). It is the same panel as the co-op mods' PARTY list. **Hover and use the mouse wheel** to scroll back; each new line is added at the top and pushes the older ones down. Lines stay solid until they near the bottom edge, then fade out and are gone at the edge. The fade zone is a quarter of the window height (at least two lines), so it follows the size you drag the window to. The log keeps the **whole battle**: drag the **scroll bar** on its right edge (or click its track to page) to review everything since the first shot; **NEWEST** jumps back. **EXPORT** in the header saves the whole battle as a `.txt` on your desktop ("Battle Log <date> <time>.txt", oldest line first). Its place, size and collapse are remembered.
 
 ## With other BattletechUCU mods
 
@@ -28,7 +28,7 @@ Every BattletechUCU mod works alone and in any combination. With **[BattletechUC
 
 ## Install
 
-Download `dist/BattleLog.2.4.5-5B.zip` and unzip it into `BATTLETECH-UCU\Mods\` (it holds the folder `Mods.BattletechUCU.BattleLog`). Or build it: `build.ps1` (or `build.cmd`) builds against your UCU install and installs it. It uses [BattletechUCU Shared](https://github.com/mindattic/Mods.BattletechUCU.Shared) beside this folder (cloned there if missing), the one build every BattletechUCU mod shares; its nightly UCU watch keeps this mod on UCU's newest release.
+Download `dist/BattleLog.2.4.6-5B.zip` and unzip it into `BATTLETECH-UCU\Mods\` (it holds the folder `Mods.BattletechUCU.BattleLog`). Or build it: `build.ps1` (or `build.cmd`) builds against your UCU install and installs it. It uses [BattletechUCU Shared](https://github.com/mindattic/Mods.BattletechUCU.Shared) beside this folder (cloned there if missing), the one build every BattletechUCU mod shares; its nightly UCU watch keeps this mod on UCU's newest release.
 
 ## Settings (`mod.json`)
 
@@ -44,4 +44,4 @@ The log only reads the battle: it changes nothing, so co-op battles stay in step
 
 ## NexusMods
 
-The NexusMods page is in [`nexus/`](nexus/): `summary.txt` (the short summary) and `description.bbcode` (the page). Requirement: BATTLETECH UCU 2.4.5-5B with Mod support.
+The NexusMods page is in [`nexus/`](nexus/): `summary.txt` (the short summary) and `description.bbcode` (the page). Requirement: BATTLETECH UCU 2.4.6-5B with Mod support.
