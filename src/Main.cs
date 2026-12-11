@@ -72,7 +72,7 @@ namespace Mods.BattletechUCU.BattleLog
         public bool ShowStatus = true;
         /// <summary>A line at the start of each round.</summary>
         public bool ShowRounds = true;
-        /// <summary>How many lines the log keeps (the oldest go first).</summary>
-        public int MaxLines = 400;
+        /// <summary>How many lines the log keeps for one battle (the oldest go first past it): enough for the whole battle.</summary>
+        public int MaxLines = 50000;
     }
 }

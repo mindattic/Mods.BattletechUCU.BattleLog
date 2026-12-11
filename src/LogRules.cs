@@ -202,6 +202,53 @@ namespace Mods.BattletechUCU.BattleLog
         public static float FadeZone(float lineHeight, float window) =>
             Math.Max(1f, Math.Min(window, Math.Max(window * 0.25f, lineHeight * 2)));
 
+        /// <summary>The export's file name: "Battle Log 2026-12-10 21-05-33.txt" (no characters Windows refuses).</summary>
+        public static string ExportFileName(DateTime when) =>
+            "Battle Log " + when.ToString("yyyy-MM-dd HH-mm-ss", System.Globalization.CultureInfo.InvariantCulture) + ".txt";
+
+        /// <summary>
+        /// The export (owner, 2026-12-10: "export of the logs in a .txt file"): a heading, then every line of the battle
+        /// oldest first, as the battle happened, one per line, with Windows line ends.
+        /// </summary>
+        public static string ExportText(IList<Entry> lines, DateTime when, string version)
+        {
+            var sb = new System.Text.StringBuilder();
+            sb.Append("BATTLE LOG (BattletechUCU BattleLog v").Append(version).Append(")\r\n");
+            sb.Append("Exported ").Append(when.ToString("yyyy-MM-dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture))
+              .Append(", ").Append(lines == null ? 0 : lines.Count).Append(" lines\r\n\r\n");
+            if (lines != null)
+                foreach (Entry e in lines)
+                {
+                    if (e == null || string.IsNullOrEmpty(e.Text)) continue;
+                    if (e.Text.StartsWith("Round ", StringComparison.Ordinal) && sb.Length > 0) sb.Append("\r\n");
+                    sb.Append(e.Text.Replace("\r", " ").Replace("\n", " ")).Append("\r\n");
+                }
+            return sb.ToString();
+        }
+
+        /// <summary>
+        /// The scroll bar's thumb (owner, 2026-12-10: a scroll bar to review the whole battle): (top offset, height) inside a
+        /// track of trackHeight px, for content of total px seen through view px, scrolled back by scroll px from the newest
+        /// line (the top). The thumb is at least minThumb px tall. Everything fits: the thumb fills the track.
+        /// </summary>
+        public static (float top, float height) Thumb(float trackHeight, float view, float total, float scroll, float minThumb)
+        {
+            if (trackHeight <= 0) return (0, 0);
+            if (total <= view || view <= 0) return (0, trackHeight);
+            float h = Math.Max(Math.Min(minThumb, trackHeight), trackHeight * view / total);
+            float range = total - view;
+            float t = Math.Max(0, Math.Min(1, scroll / range));
+            return (t * (trackHeight - h), h);
+        }
+
+        /// <summary>The scroll position (px back from the newest line) for a thumb whose top is at thumbTop in the track.</summary>
+        public static float ScrollFor(float thumbTop, float trackHeight, float thumbHeight, float view, float total)
+        {
+            float free = trackHeight - thumbHeight;
+            if (total <= view || free <= 0) return 0;
+            return Math.Max(0, Math.Min(1, thumbTop / free)) * (total - view);
+        }
+
         /// <summary>The weapon category as a damage word ("energy", "ballistic", "missile", "support", "melee"), or null.</summary>
         public static string DamageKind(bool energy, bool ballistic, bool missile, bool support, bool melee) =>
             energy ? "energy" : ballistic ? "ballistic" : missile ? "missile" : melee ? "melee" : support ? "support" : null;
@@ -211,7 +258,8 @@ namespace Mods.BattletechUCU.BattleLog
         public static (string title, string text) RulesPopup(string version) =>
             ("BATTLE LOG v" + version,
              "Every shot, hit chance, location, damage and move, one line each, at the lower left; the newest on top, pushing older ones down; they fade out as they reach the bottom edge.\n\n"
-             + "\u2022 Point at the log to scroll it with the mouse wheel; NEWEST jumps back to the latest line.\n"
+             + "\u2022 Point at the log to scroll it with the mouse wheel or drag its scroll bar back through the whole battle; NEWEST jumps back to the latest line.\n"
+             + "\u2022 EXPORT saves the whole battle's log as a .txt file on your desktop.\n"
              + "\u2022 Drag its top bar to move it, its corner to resize it; the dash collapses it to a tab.\n"
              + "\u2022 Older lines fade out as they reach the bottom. Your side is white, allies blue, enemies red.\n"
              + "\u2022 With CampaignCoop or CareerCoop installed, each player's Mechs carry the player's name and seat colour.");

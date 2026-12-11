@@ -66,6 +66,31 @@ public class LogRulesTests
     }
 
     [Test]
+    public void TheExportIsTheWholeBattleOldestFirst()
+    {
+        var lines = new System.Collections.Generic.List<Entry> { new Entry { Text = "Round 1" }, new Entry { Text = "Locust sprints 168 m." }, new Entry { Text = "Round 2" } };
+        var when = new System.DateTime(2026, 12, 10, 21, 5, 33);
+        Assert.That(LogRules.ExportFileName(when), Is.EqualTo("Battle Log 2026-12-10 21-05-33.txt"));
+        string text = LogRules.ExportText(lines, when, "2.4.5-5B");
+        Assert.That(text, Does.StartWith("BATTLE LOG (BattletechUCU BattleLog v2.4.5-5B)\r\nExported 2026-12-10 21:05:33, 3 lines\r\n"));
+        Assert.That(text.IndexOf("Round 1"), Is.LessThan(text.IndexOf("Locust")));
+        Assert.That(text.IndexOf("Locust"), Is.LessThan(text.IndexOf("Round 2")));
+    }
+
+    [Test]
+    public void TheScrollBarCoversTheWholeBattle()
+    {
+        Assert.That(LogRules.Thumb(200, 200, 100, 0, 20), Is.EqualTo((0f, 200f)), "everything fits: the thumb fills the track");
+        var newest = LogRules.Thumb(200, 200, 2000, 0, 20);
+        Assert.That(newest.top, Is.EqualTo(0), "at the newest line the thumb is at the top");
+        Assert.That(newest.height, Is.EqualTo(20).Within(0.001));
+        var oldest = LogRules.Thumb(200, 200, 2000, 1800, 20);
+        Assert.That(oldest.top + oldest.height, Is.EqualTo(200).Within(0.001), "scrolled to the first line: the thumb is at the bottom");
+        Assert.That(LogRules.ScrollFor(180, 200, 20, 200, 2000), Is.EqualTo(1800).Within(0.001), "dragging the thumb down reaches the first line");
+        Assert.That(LogRules.Thumb(200, 200, 100000, 0, 20).height, Is.EqualTo(20), "a long battle keeps a thumb you can grab");
+    }
+
+    [Test]
     public void BookKeepsTheNewestAndSkipsRepeats()
     {
         var book = new LogBook { Max = 3 };

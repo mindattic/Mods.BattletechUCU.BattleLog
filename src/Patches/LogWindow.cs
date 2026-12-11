@@ -106,18 +106,21 @@ namespace Mods.BattletechUCU.BattleLog.Patches
                 float headerH = _fontSize * 1.7f;
                 var header = new Rect(r.x, r.y, r.width, headerH);
                 var tab = new Rect(r.x, r.y, Mathf.Max(_fontSize * 9f, 150), headerH);
-                bool hover = (_collapsed ? tab : r).Contains(e.mousePosition) || _drag || _resize;
+                bool hover = (_collapsed ? tab : r).Contains(e.mousePosition) || _drag || _resize || _barDrag;
                 if (e.type == EventType.Repaint) Catch(_collapsed ? tab : r, hover);
 
                 if (_collapsed) { Collapsed(tab, e); return; }
 
                 var button = new Rect(header.xMax - headerH, header.y, headerH, headerH);
+                float exportW = _button.CalcSize(new GUIContent("EXPORT")).x + _fontSize;
+                var export = new Rect(button.x - exportW - 4, header.y, exportW, headerH);
                 var grip = new Rect(r.xMax - headerH * 0.7f, r.yMax - headerH * 0.7f, headerH * 0.7f, headerH * 0.7f);
 
                 // Input: header drags, grip resizes, button collapses, wheel scrolls.
                 if (e.type == EventType.MouseDown && e.button == 0)
                 {
                     if (button.Contains(e.mousePosition)) { _collapsed = true; Save(); e.Use(); return; }
+                    if (hover && export.Contains(e.mousePosition)) { Export(); e.Use(); return; }
                     if (grip.Contains(e.mousePosition)) { _resize = true; _grab = new Vector2(r.xMax, r.yMax) - e.mousePosition; e.Use(); }
                     else if (header.Contains(e.mousePosition)) { _drag = true; _grab = e.mousePosition - r.position; e.Use(); }
                 }
@@ -141,7 +144,10 @@ namespace Mods.BattletechUCU.BattleLog.Patches
                 if (hover)
                 {
                     Look.Box(header, new Color(Look.Band.r, Look.Band.g, Look.Band.b, 0.9f));
-                    GUI.Label(new Rect(header.x + 8, header.y, header.width - headerH - 8, headerH), "BATTLE LOG", _title);
+                    bool notice = _notice != null && Time.realtimeSinceStartup < _noticeUntil;
+                    GUI.Label(new Rect(header.x + 8, header.y, export.x - header.x - 12, headerH), notice ? _notice : "BATTLE LOG", _title);
+                    Look.Outline(export, Look.Line, 1);
+                    GUI.Label(export, "EXPORT", _button);
                     GUI.Label(button, "–", _button);
                     GUI.Label(grip, "◢", _button);
                 }
@@ -182,6 +188,38 @@ namespace Mods.BattletechUCU.BattleLog.Patches
 
         bool _moved;
 
+        // Line heights, cached: only lines added since the last layout are measured, unless the width or font changed.
+        float[] _heights = new float[0];
+        int _measured;           // how many of _lines have a height in _heights
+        Entry _firstMeasured;    // _lines[0] when measured: if it changed, the book dropped old lines and all are measured again
+        float _measuredWidth;
+        int _measuredFont;
+        bool _barDrag;
+        float _barGrab;
+
+        void Measure(float width)
+        {
+            bool fresh = width != _measuredWidth || _fontSize != _measuredFont || _measured > _lines.Count ||
+                         (_lines.Count > 0 && !ReferenceEquals(_lines[0], _firstMeasured));
+            if (fresh) { _measured = 0; _total = 0; }
+            if (_heights.Length < _lines.Count) Array.Resize(ref _heights, Mathf.Max(_lines.Count, _heights.Length * 2));
+            var content = new GUIContent();
+            float added = 0;
+            for (int i = _measured; i < _lines.Count; i++)
+            {
+                content.text = _lines[i].Text;
+                _heights[i] = _text.CalcHeight(content, width);
+                added += _heights[i];
+            }
+            // While scrolled back, new lines don't move the view.
+            if (!fresh && _scroll > 0) _scroll += added;
+            _total += added;
+            _measured = _lines.Count;
+            _firstMeasured = _lines.Count > 0 ? _lines[0] : null;
+            _measuredWidth = width;
+            _measuredFont = _fontSize;
+        }
+
         void Lines(Rect area, bool hover)
         {
             if (LogRules.Book.Version != _seenVersion)
@@ -189,39 +227,89 @@ namespace Mods.BattletechUCU.BattleLog.Patches
                 _seenVersion = LogRules.Book.Version;
                 _lines = LogRules.Book.Snapshot();
             }
-            if (_lines.Count == 0 || area.height <= 0 || area.width <= 20) return;
+            if (area.height <= 0 || area.width <= 40) return;
 
-            // Newest first from the top, scrolled back by _scroll; a line is solid until it nears the bottom, fades over a
-            // zone sized from the window height, and is transparent at the bottom edge (LogRules.Fade); nothing is drawn past it.
-            float y = -_scroll, total = 0;
-            var content = new GUIContent();
-            GUI.BeginGroup(area);
-            for (int i = _lines.Count - 1; i >= 0; i--)
+            // The scroll bar (owner, 2026-12-10): always room for it, so the text doesn't re-wrap when you point at the log;
+            // drawn while you point at it, or while scrolled back. Drag the thumb, or click the track to page.
+            float barW = Mathf.Max(8f, _fontSize * 0.6f);
+            var track = new Rect(area.xMax - barW, area.y, barW, area.height);
+            var text = new Rect(area.x, area.y, area.width - barW - 6, area.height);
+            Measure(text.width);
+            _scroll = Mathf.Clamp(_scroll, 0, Mathf.Max(0, _total - text.height));
+
+            var thumbAt = LogRules.Thumb(track.height, text.height, _total, _scroll, _fontSize * 1.5f);
+            var thumb = new Rect(track.x, track.y + thumbAt.top, track.width, thumbAt.height);
+            Event e = Event.current;
+            bool scrollable = _total > text.height;
+            if (scrollable && e.type == EventType.MouseDown && e.button == 0 && track.Contains(e.mousePosition))
             {
-                content.text = _lines[i].Text;
-                float h = _text.CalcHeight(content, area.width);
-                total += h;
-                float top = y;
-                y += h;
-                if (top >= area.height) { if (total > _scroll + area.height * 3) break; continue; } // past the bottom: trimmed
-                if (y <= 0) continue;              // above the view (scrolled back past it)
-                if (Event.current.type != EventType.Repaint) continue;
-                float alpha = LogRules.Fade(top, h, area.height);
-                if (alpha <= 0.01f) continue;
-                Color colour = Look.Hex(_lines[i].Colour, Look.Text);
-                var at = new Rect(0, top, area.width, h);
-                // A dark shadow keeps the text readable over the battlefield with no background.
-                _text.normal.textColor = new Color(0, 0, 0, 0.85f * alpha);
-                GUI.Label(new Rect(at.x + 1, at.y + 1, at.width, at.height), content, _text);
-                _text.normal.textColor = new Color(colour.r, colour.g, colour.b, alpha);
-                GUI.Label(at, content, _text);
+                if (thumb.Contains(e.mousePosition)) { _barDrag = true; _barGrab = e.mousePosition.y - thumb.y; }
+                else _scroll = Mathf.Clamp(_scroll + (e.mousePosition.y > thumb.y ? text.height : -text.height), 0, _total - text.height);
+                e.Use();
             }
-            GUI.EndGroup();
-            // Keep the scroll inside what exists; while scrolled back, new lines don't move the view.
-            if (_scroll > 0 && total > _total && _total > 0) _scroll += total - _total;
-            _total = total;
-            _scroll = Mathf.Clamp(_scroll, 0, Mathf.Max(0, total - area.height));
-            if (hover && _scroll > 0 && GUI.Button(new Rect(area.xMax - 90, area.y, 90, _fontSize * 1.4f), "NEWEST ▲", _button)) _scroll = 0;
+            else if (e.type == EventType.MouseDrag && _barDrag)
+            {
+                _scroll = LogRules.ScrollFor(e.mousePosition.y - _barGrab - track.y, track.height, thumb.height, text.height, _total);
+                e.Use();
+            }
+            else if (e.rawType == EventType.MouseUp && _barDrag) { _barDrag = false; e.Use(); }
+
+            if (_lines.Count > 0 && e.type == EventType.Repaint)
+            {
+                // Newest first from the top, scrolled back by _scroll; a line is solid until it nears the bottom, fades over a
+                // zone sized from the window height, and is transparent at the bottom edge (LogRules.Fade); nothing is drawn past it.
+                var content = new GUIContent();
+                float y = -_scroll;
+                GUI.BeginGroup(text);
+                for (int i = _lines.Count - 1; i >= 0; i--)
+                {
+                    float h = _heights[i], top = y;
+                    y += h;
+                    if (y <= 0) continue;                 // above the view (scrolled back past it)
+                    if (top >= text.height) break;        // past the bottom: trimmed
+                    float alpha = LogRules.Fade(top, h, text.height);
+                    if (alpha <= 0.01f) continue;
+                    content.text = _lines[i].Text;
+                    Color colour = Look.Hex(_lines[i].Colour, Look.Text);
+                    var at = new Rect(0, top, text.width, h);
+                    // A dark shadow keeps the text readable over the battlefield with no background.
+                    _text.normal.textColor = new Color(0, 0, 0, 0.85f * alpha);
+                    GUI.Label(new Rect(at.x + 1, at.y + 1, at.width, at.height), content, _text);
+                    _text.normal.textColor = new Color(colour.r, colour.g, colour.b, alpha);
+                    GUI.Label(at, content, _text);
+                }
+                GUI.EndGroup();
+            }
+
+            if (scrollable && (hover || _scroll > 0 || _barDrag))
+            {
+                Look.Box(track, new Color(Look.Band.r, Look.Band.g, Look.Band.b, 0.6f));
+                Look.Box(thumb, _barDrag ? Look.Text : Look.Frame);
+            }
+            if (hover && _scroll > 0 && GUI.Button(new Rect(text.xMax - 90, text.y, 90, _fontSize * 1.4f), "NEWEST ▲", _button)) _scroll = 0;
+        }
+
+        string _notice;
+        float _noticeUntil;
+
+        /// <summary>EXPORT (owner, 2026-12-10): the whole battle's log as a .txt on the player's own desktop (Windows' Desktop
+        /// folder, wherever it is redirected, e.g. OneDrive). The header says it was saved; the mod log has the full path.</summary>
+        void Export()
+        {
+            try
+            {
+                string dir = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+                if (string.IsNullOrEmpty(dir) || !System.IO.Directory.Exists(dir))
+                    dir = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Desktop");
+                DateTime now = DateTime.Now;
+                List<Entry> all = LogRules.Book.Snapshot();
+                string path = System.IO.Path.Combine(dir, LogRules.ExportFileName(now));
+                System.IO.File.WriteAllText(path, LogRules.ExportText(all, now, Main.ModVersion), new System.Text.UTF8Encoding(false));
+                _notice = "SAVED TO YOUR DESKTOP";
+                Log.Info("exported " + all.Count + " lines to " + path);
+            }
+            catch (Exception ex) { _notice = "EXPORT FAILED"; Log.Error("could not export the log", ex); }
+            _noticeUntil = Time.realtimeSinceStartup + 5f;
         }
 
         GameObject _catcher;

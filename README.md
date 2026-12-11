@@ -20,7 +20,7 @@ Locust sprints 168 m.
 
 ## The window
 
-It starts at the lower left. Point at it and a header appears: **drag the header** to move it, **drag the corner grip** to resize it, **click –** to collapse it to a small tab (click the tab to open it again). While you move or resize it, it has a solid background and border; when you let go it turns **transparent with no border**, so only the lines show over the battlefield. **Hover and use the mouse wheel** to scroll back; each new line is added at the top and pushes the older ones down. Lines stay solid until they near the bottom edge, then fade out and are gone at the edge. The fade zone is a quarter of the window height (at least two lines), so it follows the size you drag the window to. Its place, size and collapse are remembered.
+It starts at the lower left. Point at it and a header appears: **drag the header** to move it, **drag the corner grip** to resize it, **click –** to collapse it to a small tab (click the tab to open it again). While you move or resize it, it has a solid background and border; when you let go it turns **transparent with no border**, so only the lines show over the battlefield. **Hover and use the mouse wheel** to scroll back; each new line is added at the top and pushes the older ones down. Lines stay solid until they near the bottom edge, then fade out and are gone at the edge. The fade zone is a quarter of the window height (at least two lines), so it follows the size you drag the window to. The log keeps the **whole battle**: drag the **scroll bar** on its right edge (or click its track to page) to review everything since the first shot; **NEWEST** jumps back. **EXPORT** in the header saves the whole battle as a `.txt` on your desktop ("Battle Log <date> <time>.txt", oldest line first). Its place, size and collapse are remembered.
 
 ## With other BattletechUCU mods
 
@@ -38,7 +38,7 @@ Download `dist/BattleLog.2.4.5-5B.zip` and unzip it into `BATTLETECH-UCU\Mods\` 
 | `ShowMoves` | `true` | Report moves with their distance |
 | `ShowStatus` | `true` | Crits, destroyed parts, falls, injuries, deaths, buffs, debuffs |
 | `ShowRounds` | `true` | A line at the start of each round |
-| `MaxLines` | `400` | How many lines the log keeps |
+| `MaxLines` | `50000` | How many lines the log keeps for one battle (enough for the whole battle) |
 
 The log only reads the battle: it changes nothing, so co-op battles stay in step.
 

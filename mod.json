@@ -13,6 +13,6 @@
     "ShowMoves": true,
     "ShowStatus": true,
     "ShowRounds": true,
-    "MaxLines": 400
+    "MaxLines": 50000
   }
 }
