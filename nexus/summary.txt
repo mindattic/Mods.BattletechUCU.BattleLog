@@ -1,0 +1,1 @@
+A battle log for BATTLETECH UCU: every shot with its hit chance, location and damage, every move with its distance, crits, destroyed parts, falls and deaths, as plain sentences in a movable, see-through window.

@@ -28,7 +28,7 @@ Every BattletechUCU mod works alone and in any combination. With **[BattletechUC
 
 ## Install
 
-Download `dist/BattleLog.2.4.4-5B.zip` and unzip it into `BATTLETECH-UCU\Mods\` (it holds the folder `Mods.BattletechUCU.BattleLog`). Or build it: `build.ps1` (or `build.cmd`) builds against your UCU install and installs it. It uses [BattletechUCU Shared](https://github.com/mindattic/Mods.BattletechUCU.Shared) beside this folder (cloned there if missing), the one build every BattletechUCU mod shares; its nightly UCU watch keeps this mod on UCU's newest release.
+Download `dist/BattleLog.2.4.5-5B.zip` and unzip it into `BATTLETECH-UCU\Mods\` (it holds the folder `Mods.BattletechUCU.BattleLog`). Or build it: `build.ps1` (or `build.cmd`) builds against your UCU install and installs it. It uses [BattletechUCU Shared](https://github.com/mindattic/Mods.BattletechUCU.Shared) beside this folder (cloned there if missing), the one build every BattletechUCU mod shares; its nightly UCU watch keeps this mod on UCU's newest release.
 
 ## Settings (`mod.json`)
 
@@ -41,3 +41,7 @@ Download `dist/BattleLog.2.4.4-5B.zip` and unzip it into `BATTLETECH-UCU\Mods\` 
 | `MaxLines` | `400` | How many lines the log keeps |
 
 The log only reads the battle: it changes nothing, so co-op battles stay in step.
+
+## NexusMods
+
+The NexusMods page is in [`nexus/`](nexus/): `summary.txt` (the short summary) and `description.bbcode` (the page). Requirement: BATTLETECH UCU 2.4.5-5B with Mod support.
