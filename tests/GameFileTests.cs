@@ -57,7 +57,7 @@ public class GameFileTests
             Assert.That(game.GetType(damaged).Methods.Any(m => m.Name == "TakeWeaponDamage"), Is.True, damaged);
     }
 
-    /// <summary>The link other BattletechUCU mods use (Shared's BattleLogBridge, in CampaignCoop and CareerCoop, finds it by name): keep it exactly.</summary>
+    /// <summary>The link other BattletechUCU mods use (Shared's BattleLogBridge, in SeamlessCoop, finds it by name): keep it exactly.</summary>
     [Test]
     public void ApiContractIsUnchanged()
     {

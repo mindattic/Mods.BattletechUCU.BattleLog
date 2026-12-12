@@ -72,7 +72,7 @@ namespace Mods.BattletechUCU.BattleLog
             return sb + (rear ? " (rear)" : "");
         }
 
-        /// <summary>"Gideonkain's Atlas" when a player commands it (CampaignCoop / CareerCoop), else the unit's own name.</summary>
+        /// <summary>"Gideonkain's Atlas" when a player commands it (SeamlessCoop), else the unit's own name.</summary>
         public static string Unit(string player, string unit) => string.IsNullOrEmpty(player) ? unit : player + "'s " + unit;
 
         /// <summary>0.774 -> "77%".</summary>
@@ -264,6 +264,6 @@ namespace Mods.BattletechUCU.BattleLog
              + "\u2022 EXPORT saves the whole battle's log as a .txt file on your desktop.\n"
              + "\u2022 Drag its top bar to move it, its corner to resize it; the dash collapses it to a tab.\n"
              + "\u2022 Older lines fade out as they reach the bottom. Your side is white, allies blue, enemies red.\n"
-             + "\u2022 With CampaignCoop or CareerCoop installed, each player's Mechs carry the player's name and seat colour.");
+             + "\u2022 With SeamlessCoop installed, each player's Mechs carry the player's name and seat colour.");
     }
 }

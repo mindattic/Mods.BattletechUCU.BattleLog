@@ -24,7 +24,7 @@ It starts at the lower left. With the mouse away it is **transparent**, so only 
 
 ## With other BattletechUCU mods
 
-Every BattletechUCU mod works alone and in any combination. With **[BattletechUCU CampaignCoop](https://github.com/mindattic/Mods.BattletechUCU.CampaignCoop)** or **[CareerCoop](https://github.com/mindattic/Mods.BattletechUCU.CareerCoop)** installed too, the log names the player commanding each Mech ("Gideonkain's Griffin"), in that player's seat colour, and reports Mechs changing hands. Neither mod needs the other: the co-op mod finds this mod's public `BattleLogApi` at runtime, and sends nothing if it isn't there.
+Every BattletechUCU mod works alone and in any combination. With **[BattletechUCU SeamlessCoop](https://github.com/mindattic/Mods.BattletechUCU.SeamlessCoop)** installed too, the log names the player commanding each Mech ("Gideonkain's Griffin"), in that player's seat colour, and reports Mechs changing hands. Neither mod needs the other: the co-op mod finds this mod's public `BattleLogApi` at runtime, and sends nothing if it isn't there.
 
 ## Install
 

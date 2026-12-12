@@ -85,7 +85,7 @@ namespace Mods.BattletechUCU.BattleLog.Patches
             return name;
         }
 
-        /// <summary>A player's colour (CampaignCoop / CareerCoop), else your side white, allies blue-grey, enemies red, the rest grey.</summary>
+        /// <summary>A player's colour (SeamlessCoop), else your side white, allies blue-grey, enemies red, the rest grey.</summary>
         internal static string Colour(ICombatant c)
         {
             if (c is AbstractActor a) { string p = BattleLogApi.ColourOf(a); if (p != null) return p; }
