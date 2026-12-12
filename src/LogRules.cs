@@ -27,12 +27,14 @@ namespace Mods.BattletechUCU.BattleLog
         public int Max = 400;
         public int Version { get; private set; }
 
-        public void Add(string text, string colour = null)
+        /// <summary>Adds a line. skipRepeat drops it when it repeats the last line (the game repeats some notices); real
+        /// repeats, such as two identical lasers missing the same target, are kept.</summary>
+        public void Add(string text, string colour = null, bool skipRepeat = false)
         {
             if (string.IsNullOrEmpty(text)) return;
             lock (_gate)
             {
-                if (_lines.Count > 0 && _lines[_lines.Count - 1].Text == text) return; // the game repeats some notices
+                if (skipRepeat && _lines.Count > 0 && _lines[_lines.Count - 1].Text == text) return;
                 _lines.Add(new Entry { Text = text, Colour = colour });
                 if (_lines.Count > Max) _lines.RemoveRange(0, _lines.Count - Max);
                 Version++;

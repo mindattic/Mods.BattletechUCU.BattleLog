@@ -91,11 +91,19 @@ public class LogRulesTests
     }
 
     [Test]
-    public void BookKeepsTheNewestAndSkipsRepeats()
+    public void BookKeepsTheNewestAndSkipsRepeatedNotices()
     {
         var book = new LogBook { Max = 3 };
-        foreach (string s in new[] { "a", "b", "b", "c", "d" }) book.Add(s);
+        foreach (string s in new[] { "a", "b", "b", "c", "d" }) book.Add(s, skipRepeat: true);
         Assert.That(book.Snapshot().ConvertAll(e => e.Text), Is.EqualTo(new[] { "b", "c", "d" }));
+    }
+
+    [Test]
+    public void BookKeepsRepeatedShots()
+    {
+        var book = new LogBook();
+        foreach (string s in new[] { "Atlas fires Medium Laser at Jenner: miss", "Atlas fires Medium Laser at Jenner: miss" }) book.Add(s);
+        Assert.That(book.Snapshot().Count, Is.EqualTo(2), "two identical shots are two lines");
     }
 
     [Test]

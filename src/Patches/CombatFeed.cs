@@ -100,7 +100,7 @@ namespace Mods.BattletechUCU.BattleLog.Patches
         static bool Shown(ICombatant c) =>
             Main.Settings.ShowEnemies || c?.team == null || _combat == null || !_combat.HostilityMatrix.IsLocalPlayerEnemy(c.team);
 
-        static void Add(ICombatant about, string line) { if (line != null && Shown(about)) LogRules.Book.Add(line, Colour(about)); }
+        static void Add(ICombatant about, string line, bool skipRepeat = false) { if (line != null && Shown(about)) LogRules.Book.Add(line, Colour(about), skipRepeat); }
 
         static string HitLocation(ICombatant target, int location)
         {
@@ -281,7 +281,7 @@ namespace Mods.BattletechUCU.BattleLog.Patches
         {
             if (!Main.Settings.ShowStatus || !(message is FloatieMessage f) || !Notices.Contains(f.nature) || _combat == null) return;
             ICombatant unit = string.IsNullOrEmpty(f.affectedObjectGuid) ? null : _combat.FindCombatantByGUID(f.affectedObjectGuid);
-            Add(unit, LogRules.StatusLine(unit == null ? null : Name(unit), Safe(() => f.text?.ToString())));
+            Add(unit, LogRules.StatusLine(unit == null ? null : Name(unit), Safe(() => f.text?.ToString())), skipRepeat: true); // the game repeats some notices
         });
 
         static void OnRound(MessageCenterMessage message) => Guard("a round", () =>
