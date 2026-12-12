@@ -204,30 +204,6 @@ namespace Mods.BattletechUCU.BattleLog
         public static float FadeZone(float lineHeight, float window) =>
             Math.Max(1f, Math.Min(window, Math.Max(window * 0.25f, lineHeight * 2)));
 
-        /// <summary>The export's file name: "Battle Log 2026-12-10 21-05-33.txt" (no characters Windows refuses).</summary>
-        public static string ExportFileName(DateTime when) =>
-            "Battle Log " + when.ToString("yyyy-MM-dd HH-mm-ss", System.Globalization.CultureInfo.InvariantCulture) + ".txt";
-
-        /// <summary>
-        /// The export (owner, 2026-12-10: "export of the logs in a .txt file"): a heading, then every line of the battle
-        /// oldest first, as the battle happened, one per line, with Windows line ends.
-        /// </summary>
-        public static string ExportText(IList<Entry> lines, DateTime when, string version)
-        {
-            var sb = new System.Text.StringBuilder();
-            sb.Append("BATTLE LOG (BattletechUCU BattleLog v").Append(version).Append(")\r\n");
-            sb.Append("Exported ").Append(when.ToString("yyyy-MM-dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture))
-              .Append(", ").Append(lines == null ? 0 : lines.Count).Append(" lines\r\n\r\n");
-            if (lines != null)
-                foreach (Entry e in lines)
-                {
-                    if (e == null || string.IsNullOrEmpty(e.Text)) continue;
-                    if (e.Text.StartsWith("Round ", StringComparison.Ordinal) && sb.Length > 0) sb.Append("\r\n");
-                    sb.Append(e.Text.Replace("\r", " ").Replace("\n", " ")).Append("\r\n");
-                }
-            return sb.ToString();
-        }
-
         /// <summary>
         /// The scroll bar's thumb (owner, 2026-12-10: a scroll bar to review the whole battle): (top offset, height) inside a
         /// track of trackHeight px, for content of total px seen through view px, scrolled back by scroll px from the newest
@@ -261,8 +237,7 @@ namespace Mods.BattletechUCU.BattleLog
             ("BATTLE LOG v" + version,
              "Every shot, hit chance, location, damage and move, one line each, at the lower left; the newest on top, pushing older ones down; they fade out as they reach the bottom edge.\n\n"
              + "\u2022 Point at the log to scroll it with the mouse wheel or drag its scroll bar back through the whole battle; NEWEST jumps back to the latest line.\n"
-             + "\u2022 EXPORT saves the whole battle's log as a .txt file on your desktop.\n"
-             + "\u2022 Drag its top bar to move it, its corner to resize it; the dash collapses it to a tab.\n"
+             + "\u2022 Drag its top bar to move it anywhere (dropped near a corner it snaps into it), its corner grip to resize it; the dash collapses it to a tab.\n"
              + "\u2022 Older lines fade out as they reach the bottom. Your side is white, allies blue, enemies red.\n"
              + "\u2022 With SeamlessCoop installed, each player's Mechs carry the player's name and seat colour.");
     }

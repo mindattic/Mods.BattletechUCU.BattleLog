@@ -12,8 +12,8 @@ namespace Mods.BattletechUCU.BattleLog.Patches
     /// <summary>
     /// The log window (owner's design, 2026-12-10). It is a Shared FloatingPanel, the same panel as the co-op PARTY list
     /// (owner, 2026-12-11: one base code for drawing, dragging and collapsing): it starts at the lower left; the mouse away
-    /// it is transparent and only the lines show; pointed at, a white outline and a header with BATTLE LOG, EXPORT, the
-    /// corner button and the collapse button; drag the header to move it (it snaps to an edge when dropped near one), drag
+    /// it is transparent and only the lines show; pointed at, a white outline and a header with BATTLE LOG, the
+    /// corner button and the collapse button; drag the header to move it (it stays where it is dropped; near a corner it snaps into it), drag
     /// the corner grip to resize it, collapse it to a "BATTLE LOG  +" tab (click the tab to expand it again). Hover and use
     /// the mouse wheel to scroll back; the newest line is added at the top and pushes older ones down, which fade out as
     /// they reach the bottom edge (LogRules.Fade, sized from the window height). Place, size and collapse are kept in Unity
@@ -74,22 +74,10 @@ namespace Mods.BattletechUCU.BattleLog.Patches
                 Event e = Event.current;
                 bool hover = _panel.Hover || _barDrag;
 
-                // EXPORT at the right of the header's free space, a notice ("SAVED TO YOUR DESKTOP") to its left.
-                Rect extra = _panel.Extra;
-                float exportW = _button.CalcSize(new GUIContent("EXPORT")).x + _fontSize;
-                var export = extra.width >= exportW ? new Rect(extra.xMax - exportW, extra.y + 2, exportW, extra.height - 4) : default(Rect); // too narrow: no EXPORT
-                if (e.type == EventType.MouseDown && e.button == 0 && _panel.Hover && export.width > 0 && export.Contains(e.mousePosition)) { Export(); e.Use(); }
-                else if (e.type == EventType.ScrollWheel && hover)
+                if (e.type == EventType.ScrollWheel && hover)
                 {
                     _scroll = Mathf.Max(0, _scroll + e.delta.y * _fontSize * 0.8f); // wheel down: older lines
                     e.Use();
-                }
-                if (_panel.Hover && export.width > 0)
-                {
-                    if (_notice != null && Time.realtimeSinceStartup < _noticeUntil)
-                        GUI.Label(new Rect(extra.x, extra.y, Mathf.Max(0, export.x - extra.x - 6), extra.height), _notice, _title);
-                    Look.Outline(export, Look.Line, 1);
-                    GUI.Label(export, "EXPORT", _button);
                 }
 
                 // Lines: newest at the top, scrolled back by _scroll, fading out toward the bottom; clear of the resize grip on hover.
@@ -205,29 +193,6 @@ namespace Mods.BattletechUCU.BattleLog.Patches
                 Look.Box(thumb, _barDrag ? Look.Text : Look.Frame);
             }
             if (hover && _scroll > 0 && GUI.Button(new Rect(text.xMax - 90, text.y, 90, _fontSize * 1.4f), "NEWEST ▲", _button)) _scroll = 0;
-        }
-
-        string _notice;
-        float _noticeUntil;
-
-        /// <summary>EXPORT (owner, 2026-12-10): the whole battle's log as a .txt on the player's own desktop (Windows' Desktop
-        /// folder, wherever it is redirected, e.g. OneDrive). The header says it was saved; the mod log has the full path.</summary>
-        void Export()
-        {
-            try
-            {
-                string dir = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
-                if (string.IsNullOrEmpty(dir) || !System.IO.Directory.Exists(dir))
-                    dir = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Desktop");
-                DateTime now = DateTime.Now;
-                List<Entry> all = LogRules.Book.Snapshot();
-                string path = System.IO.Path.Combine(dir, LogRules.ExportFileName(now));
-                System.IO.File.WriteAllText(path, LogRules.ExportText(all, now, Main.ModVersion), new System.Text.UTF8Encoding(false));
-                _notice = "SAVED TO YOUR DESKTOP";
-                Log.Info("exported " + all.Count + " lines to " + path);
-            }
-            catch (Exception ex) { _notice = "EXPORT FAILED"; Log.Error("could not export the log", ex); }
-            _noticeUntil = Time.realtimeSinceStartup + 5f;
         }
     }
 }
